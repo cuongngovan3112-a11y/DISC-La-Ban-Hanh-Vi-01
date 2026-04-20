@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISC — La Bàn Hành Vi</title>
+<style>
+:root{
+  --d:#B85450;--i:#D6A84F;--s:#6BA368;--c:#5B8DB8;
+  --bg:#F7F4EF;--surface:#FFFFFF;--border:#E5DFD5;
+  --text:#2C2825;--text2:#6B6560;--text3:#9A938C;
+  --r:12px;--shadow:0 2px 16px rgba(0,0,0,.08);
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.65}
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;background:#1E1B18;flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto}
+#main{flex:1;overflow-y:auto}
+.sb-logo{padding:24px 20px 16px;border-bottom:1px solid #333}
+.sb-logo h1{color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px}
+.sb-logo p{color:#888;font-size:11px;margin-top:3px}
+.sb-nav{padding:12px 0;flex:1}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;color:#AAA;font-size:13px;transition:all .2s;border-left:3px solid transparent}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#D6A84F}
+.sb-item .ico{width:18px;text-align:center;font-size:14px}
+.sb-section{padding:6px 20px 2px;color:#555;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:8px}
+.page{display:none;padding:32px;max-width:900px}
+.page.active{display:block}
+h2{font-size:26px;font-weight:700;margin-bottom:6px}
+h3{font-size:18px;font-weight:700;margin-bottom:12px;margin-top:24px}
+h4{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text2)}
+p{margin-bottom:12px;color:var(--text2)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.disc-d{--c:var(--d)}.disc-i{--c:var(--i)}.disc-s{--c:var(--s)}.disc-c{--c:var(--c)}
+.disc-badge{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-weight:800;font-size:18px;color:#fff;background:var(--c)}
+.disc-card{border-top:4px solid var(--c);background:var(--surface);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px}
+th{background:#F0ECE6;padding:10px 12px;text-align:left;font-weight:700;font-size:12px;color:var(--text2)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAF8}
+.tabs{display:flex;gap:0;margin-bottom:20px;background:#F0ECE6;border-radius:10px;padding:4px}
+.tab{flex:1;padding:8px 12px;text-align:center;cursor:pointer;border-radius:8px;font-size:13px;font-weight:600;color:var(--text2);transition:all .2s}
+.tab.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tab-content{display:none}.tab-content.active{display:block}
+.q-item{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px}
+.q-text{font-weight:600;margin-bottom:14px;font-size:15px}
+.q-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-opt{padding:10px 14px;border:2px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s;background:#fff}
+.q-opt:hover{border-color:#D6A84F;background:#FFF8EE}
+.q-opt.selected{border-color:var(--c,#D6A84F);background:color-mix(in srgb,var(--c,#D6A84F) 12%,white)}
+.result-bar{height:12px;border-radius:6px;margin-bottom:4px;transition:width .8s ease}
+.result-row{margin-bottom:14px}
+.result-label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.cl-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cl-item:last-child{border-bottom:none}
+.cl-cb{width:20px;height:20px;border:2px solid var(--border);border-radius:5px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.cl-cb.done{background:#6BA368;border-color:#6BA368;color:#fff}
+.cl-text{font-size:14px;color:var(--text2)}
+.cl-text.done{text-decoration:line-through;color:var(--text3)}
+.road-step{display:flex;gap:16px;margin-bottom:20px}
+.road-num{width:40px;height:40px;border-radius:50%;background:var(--c,#D6A84F);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.road-content h4{margin-bottom:6px;font-size:15px;color:var(--text)}
+.hero{background:linear-gradient(135deg,#1E1B18 0%,#2C2825 100%);color:#fff;border-radius:var(--r);padding:32px;margin-bottom:24px}
+.hero h2{color:#fff;font-size:28px}
+.hero p{color:#BBB;max-width:580px}
+.alert{border-radius:var(--r);padding:14px 18px;margin-bottom:16px;font-size:13px}
+.alert-warn{background:#FFF8E1;border-left:4px solid #F59E0B;color:#92400E}
+.alert-info{background:#EFF6FF;border-left:4px solid #3B82F6;color:#1E40AF}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.pill-d{background:#FEE2E2;color:#B85450}.pill-i{background:#FEF3C7;color:#D6A84F}
+.pill-s{background:#DCFCE7;color:#6BA368}.pill-c{background:#DBEAFE;color:#5B8DB8}
+.scenario{background:#F8F5F0;border-radius:10px;padding:16px;margin-bottom:12px}
+.sc-wrong{border-left:3px solid #EF4444;background:#FFF5F5}
+.sc-right{border-left:3px solid #22C55E;background:#F0FFF4}
+.sc-label{font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:6px}
+.sc-label.wrong{color:#EF4444}.sc-label.right{color:#22C55E}
+.prog-wrap{background:#E5DFD5;border-radius:10px;height:10px;overflow:hidden;margin-bottom:8px}
+.prog-fill{height:100%;border-radius:10px;transition:width .6s ease}
+/* ── BODY LANGUAGE 4 GROUPS ── */
+.bl-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.bl-group-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bl-group-icon{font-size:22px}
+.bl-group-title{font-size:16px;font-weight:700;color:var(--text)}
+.bl-signals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bl-signal{border-radius:10px;padding:12px 10px;border:1px solid var(--border);font-size:12px;text-align:center}
+.bl-signal .bl-disc{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:800;font-size:12px;color:#fff;margin-bottom:6px}
+.bl-signal .bl-val{font-weight:600;color:var(--text);margin-bottom:4px;font-size:12px;line-height:1.4}
+.bl-signal .bl-meaning{color:var(--text2);font-size:11px;line-height:1.4}
+.bl-signal.sig-d{background:#FEF2F2;border-color:#FECACA}
+.bl-signal.sig-i{background:#FFFBEB;border-color:#FDE68A}
+.bl-signal.sig-s{background:#F0FFF4;border-color:#BBF7D0}
+.bl-signal.sig-c{background:#EFF6FF;border-color:#BFDBFE}
+.bl-signal.sig-pos{background:#F0FFF4;border-color:#BBF7D0}
+.bl-signal.sig-neg{background:#FFF5F5;border-color:#FECACA}
+.bl-signal.sig-warn{background:#FFFBEB;border-color:#FDE68A}
+/* ── FLASHCARD ── */
+.fc-wrap{perspective:1000px;width:100%;max-width:480px;margin:0 auto 20px;height:220px;cursor:pointer;user-select:none}
+.fc{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.fc.flipped{transform:rotateY(180deg)}
+.fc-f,.fc-b{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fc-f{background:var(--surface);border:2px solid var(--border);box-shadow:var(--shadow)}
+.fc-b{transform:rotateY(180deg);color:#fff;font-size:14px}
+.fc-hint{font-size:11px;color:var(--text3);margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+.fc-text{font-size:15px;font-weight:600;color:var(--text);line-height:1.55}
+.fc-tip{font-size:13px;opacity:.9;margin-top:8px;line-height:1.5}
+.fc-btns{display:flex;gap:10px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.fc-guess{padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;color:#fff;transition:all .2s}
+.fc-guess:hover{opacity:.85;transform:translateY(-1px)}
+.fc-nav{display:flex;gap:10px;justify-content:center}
+.fc-nav-btn{padding:8px 20px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;background:var(--surface);color:var(--text);transition:all .2s}
+.fc-nav-btn:hover{background:#F0ECE6}
+.fc-nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.fc-nav-btn.next{background:#1E1B18;color:#fff;border-color:#1E1B18}
+.fc-nav-btn.next:hover{background:#333}
+.fc-score{text-align:center;font-size:13px;color:var(--text2);margin-top:8px}
+.fc-feedback{text-align:center;min-height:28px;font-size:13px;font-weight:600;margin-bottom:8px}
+/* ── TEAM MAP ── */
+.tm-input-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.tm-input{flex:1;min-width:160px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:var(--font);color:var(--text);background:var(--surface)}
+.tm-input:focus{outline:none;border-color:#D6A84F}
+.tm-add-btn{padding:10px 16px;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;transition:all .2s}
+.tm-add-btn:hover{opacity:.88}
+.tm-zones{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.tm-zone{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.tm-zone-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.tm-zone-badge{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+.tm-zone-name{font-weight:700;font-size:14px}
+.tm-zone-role{font-size:11px;color:var(--text3)}
+.tm-drop{min-height:80px;border:2px dashed var(--border);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;transition:border-color .2s}
+.tm-drop:hover{border-color:var(--text3)}
+.tm-member{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;cursor:pointer;transition:opacity .2s}
+.tm-member:hover{opacity:.7}
+.tm-member::after{content:'×';font-size:14px;line-height:1}
+.tm-empty{color:var(--text3);font-size:12px;align-self:center;width:100%;text-align:center;padding:8px 0}
+.tm-analysis{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.tm-bar-row{margin-bottom:12px}
+.tm-bar-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:13px}
+.tm-bar-track{background:#F0ECE6;border-radius:8px;height:10px;overflow:hidden}
+.tm-bar-fill{height:100%;border-radius:8px;transition:width .6s}
+.tm-alert{border-radius:8px;padding:12px 14px;margin-top:12px;font-size:13px}
+.tm-alert-miss{background:#FFF8E1;border-left:4px solid #F59E0B;color:#92400E}
+.tm-alert-ok{background:#F0FFF4;border-left:4px solid #22C55E;color:#14532D}
+@media(max-width:640px){
+  #sidebar{width:56px}.sb-item span{display:none}.sb-logo h1,.sb-logo p,.sb-section{display:none}
+  .grid2,.grid4,.grid3,.tm-zones,.bl-signals{grid-template-columns:1fr}
+  .q-options{grid-template-columns:1fr}.page{padding:20px 16px}h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div id="app-content" style="display:none">
+<div id="app">
+<nav id="sidebar">
+  <div class="sb-logo">
+    <h1>🧭 La Bàn Hành Vi</h1>
+    <p>Hệ thống DISC thực chiến</p>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-section">Nền tảng</div>
+    <div class="sb-item active" onclick="nav('home',this)"><span class="ico">🏠</span><span>Tổng Quan</span></div>
+    <div class="sb-item" onclick="nav('types',this)"><span class="ico">🎨</span><span>4 Nhóm DISC</span></div>
+    <div class="sb-item" onclick="nav('compare',this)"><span class="ico">⚖️</span><span>So Sánh</span></div>
+    <div class="sb-section">Kỹ năng</div>
+    <div class="sb-item" onclick="nav('detect',this)"><span class="ico">🔍</span><span>Nhận Diện</span></div>
+    <div class="sb-item" onclick="nav('comm',this)"><span class="ico">💬</span><span>Giao Tiếp</span></div>
+    <div class="sb-item" onclick="nav('apply',this)"><span class="ico">🎯</span><span>Ứng Dụng</span></div>
+    <div class="sb-section">Luyện tập</div>
+    <div class="sb-item" onclick="nav('quiz',this)"><span class="ico">✍️</span><span>Tự Đánh Giá</span></div>
+    <div class="sb-item" onclick="nav('flash',this)"><span class="ico">🃏</span><span>Flashcard Game</span></div>
+    <div class="sb-item" onclick="nav('team',this)"><span class="ico">👥</span><span>Bản Đồ Team</span></div>
+    <div class="sb-item" onclick="nav('road',this)"><span class="ico">🗺️</span><span>Lộ Trình</span></div>
+    <div class="sb-item" onclick="nav('check',this)"><span class="ico">✅</span><span>Checklist</span></div>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- HOME -->
+<section id="p-home" class="page active">
+  <div class="hero">
+    <h2>DISC — La Bàn Hành Vi</h2>
+    <p style="margin-top:10px">Từ khoa học quản trị hiện đại đến giao tiếp thực chiến — Cẩm nang tối thượng cho Lãnh đạo và Bán hàng.</p>
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap">
+      <span class="pill pill-d">⚡ D — Thống Trị</span>
+      <span class="pill pill-i">✨ I — Ảnh Hưởng</span>
+      <span class="pill pill-s">🛡️ S — Kiên Định</span>
+      <span class="pill pill-c">📊 C — Tận Tâm</span>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card-sm">
+      <h4>📖 DISC là gì?</h4>
+      <p>DISC là mô hình <strong>quan sát xu hướng hành vi</strong> — không phải bói toán, không phải chẩn đoán tâm lý. Nó giúp bạn thấy:</p>
+      <ul style="padding-left:18px;color:var(--text2);font-size:14px">
+        <li>Người này thích nhanh hay chậm?</li>
+        <li>Ưu tiên công việc hay con người?</li>
+        <li>Họ sợ cái gì? Muốn cái gì?</li>
+        <li>Nói chuyện theo cách nào họ nghe được?</li>
+      </ul>
+    </div>
+    <div class="card-sm">
+      <h4>🌱 Nguồn gốc</h4>
+      <p>DISC phát triển từ nghiên cứu của <strong>William Moulton Marston</strong> (1928) về cảm xúc và hành vi con người. Ngày nay được ứng dụng rộng rãi trong:</p>
+      <ul style="padding-left:18px;color:var(--text2);font-size:14px">
+        <li>Quản lý nhân sự & đội nhóm</li>
+        <li>Bán hàng & đàm phán</li>
+        <li>Giao tiếp & lãnh đạo</li>
+        <li>Phát triển bản thân</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <h3 style="margin-top:0">🎯 Hai Trục Cốt Lõi</h3>
+    <div class="grid2">
+      <div>
+        <div style="background:#FEF3C7;border-radius:10px;padding:16px;margin-bottom:12px">
+          <strong>Trục 1: Tốc độ (Pace)</strong>
+          <div style="margin-top:8px;font-size:13px;color:var(--text2)">⚡ <strong>Nhanh</strong> — quyết nhanh, hành động nhanh<br>🐢 <strong>Chậm</strong> — cân nhắc, thận trọng, từ tốn</div>
+        </div>
+        <div style="background:#DCFCE7;border-radius:10px;padding:16px">
+          <strong>Trục 2: Ưu tiên (Priority)</strong>
+          <div style="margin-top:8px;font-size:13px;color:var(--text2)">📊 <strong>Công việc/Kết quả</strong> — hiệu quả, logic<br>👥 <strong>Con người/Quan hệ</strong> — cảm xúc, kết nối</div>
+        </div>
+      </div>
+      <div>
+        <svg viewBox="0 0 280 280" style="width:100%;max-width:260px;display:block;margin:0 auto">
+          <line x1="140" y1="20" x2="140" y2="260" stroke="#D4D0CA" stroke-width="1.5"/>
+          <line x1="20" y1="140" x2="260" y2="140" stroke="#D4D0CA" stroke-width="1.5"/>
+          <polygon points="140,22 136,32 144,32" fill="#D4D0CA"/>
+          <polygon points="140,258 136,248 144,248" fill="#D4D0CA"/>
+          <polygon points="258,140 248,136 248,144" fill="#D4D0CA"/>
+          <polygon points="22,140 32,136 32,144" fill="#D4D0CA"/>
+          <text x="140" y="14" text-anchor="middle" font-size="11" fill="#888">NHANH</text>
+          <text x="140" y="275" text-anchor="middle" font-size="11" fill="#888">CHẬM</text>
+          <text x="14" y="144" text-anchor="middle" font-size="10" fill="#888" transform="rotate(-90,14,144)">CV</text>
+          <text x="266" y="144" text-anchor="middle" font-size="10" fill="#888" transform="rotate(90,266,144)">NGƯỜI</text>
+          <rect x="90" y="28" width="40" height="36" rx="8" fill="#B85450" opacity=".9"/>
+          <text x="110" y="51" text-anchor="middle" font-size="16" font-weight="800" fill="white">D</text>
+          <rect x="150" y="28" width="40" height="36" rx="8" fill="#D6A84F" opacity=".9"/>
+          <text x="170" y="51" text-anchor="middle" font-size="16" font-weight="800" fill="white">I</text>
+          <rect x="90" y="216" width="40" height="36" rx="8" fill="#5B8DB8" opacity=".9"/>
+          <text x="110" y="239" text-anchor="middle" font-size="16" font-weight="800" fill="white">C</text>
+          <rect x="150" y="216" width="40" height="36" rx="8" fill="#6BA368" opacity=".9"/>
+          <text x="170" y="239" text-anchor="middle" font-size="16" font-weight="800" fill="white">S</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-warn">⚠️ <strong>Giới hạn quan trọng:</strong> DISC <strong>không phải</strong> công cụ chẩn đoán tâm lý lâm sàng. Không nên dùng để gán nhãn cứng nhắc, tuyển dụng một mình, hay biện hộ cho điểm yếu. Mỗi người có thể pha trộn 2–3 nhóm và thay đổi theo bối cảnh.</div>
+  <div class="card">
+    <h3 style="margin-top:0">✨ Lợi ích thực tế khi học DISC</h3>
+    <div class="grid2">
+      <div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">🗣️ Biết nói theo cách <strong>người nghe</strong>, không phải cách mình thích</div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">🤝 Giảm hiểu lầm và xung đột không cần thiết</div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">💼 Giao việc đúng người, đúng cách</div>
+        <div style="padding:10px 0;font-size:14px">📈 Tăng tỷ lệ chốt sale 20–30%</div>
+      </div>
+      <div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">👁️ Đọc vị khách hàng trong 1–2 phút</div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">❤️ Xây dựng mối quan hệ bền vững hơn</div>
+        <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px">🧠 Nhận ra điểm mù của bản thân</div>
+        <div style="padding:10px 0;font-size:14px">🏆 Lãnh đạo linh hoạt hơn theo từng người</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 TYPES -->
+<section id="p-types" class="page">
+  <h2>🎨 Bốn Nhóm DISC</h2>
+  <p>Chọn nhóm để xem chi tiết:</p>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('types','td')" id="tab-types-td" style="color:#B85450">⚡ D — Thống Trị</div>
+    <div class="tab" onclick="switchTab('types','ti')" id="tab-types-ti" style="color:#D6A84F">✨ I — Ảnh Hưởng</div>
+    <div class="tab" onclick="switchTab('types','ts')" id="tab-types-ts" style="color:#6BA368">🛡️ S — Kiên Định</div>
+    <div class="tab" onclick="switchTab('types','tc')" id="tab-types-tc" style="color:#5B8DB8">📊 C — Tận Tâm</div>
+  </div>
+  <div id="tc-types-td" class="tab-content active">
+    <div class="card disc-d" style="border-top:4px solid var(--d)">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div class="disc-badge disc-d">D</div><div><h3 style="margin:0;color:var(--d)">Dominance — Người Tướng</h3><p style="margin:0;font-size:13px">Nhanh · Quyết đoán · Hướng kết quả</p></div></div>
+      <div class="grid2">
+        <div><h4 style="color:var(--d)">🎯 Nhu cầu cốt lõi</h4><div style="background:#FEE2E2;border-radius:8px;padding:12px;font-size:13px;color:#7F1D1D">Thắng · Kết quả · Kiểm soát · Tốc độ · Thử thách</div><h4 style="color:var(--d);margin-top:16px">⚡ Điểm mạnh tự nhiên</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Quyết đoán, chốt nhanh</li><li>Dám chịu trách nhiệm</li><li>Đẩy việc tiến lên không ngại va chạm</li><li>Chịu áp lực cực tốt</li></ul></div>
+        <div><h4 style="color:#EF4444">⚠️ Nỗi sợ</h4><div style="background:#FFF5F5;border-radius:8px;padding:12px;font-size:13px;color:#7F1D1D">Mất kiểm soát · Bị chậm · Bị xem là yếu · Mất quyền quyết định</div><h4 style="color:#EF4444;margin-top:16px">🔴 Điểm mù cần cải thiện</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Thiếu kiên nhẫn với người chậm</li><li>Nói quá thẳng, dễ gây tổn thương</li><li>Bỏ qua cảm xúc người khác</li><li>Kết luận nhanh khi chưa đủ thông tin</li></ul></div>
+      </div>
+      <h4 style="margin-top:20px;color:var(--d)">💬 Cách giao tiếp với D</h4>
+      <div class="grid2">
+        <div class="scenario sc-wrong"><div class="sc-label wrong">❌ SAI</div>"Ơi anh ơi, công việc đang tiến hành rất tốt, chúng ta đang làm từng bước một, cẩn thận để không sai sót. Dự kiến xong khoảng... có thể hôm nay hoặc ngày mai..."</div>
+        <div class="scenario sc-right"><div class="sc-label right">✅ ĐÚNG</div>"90% xong. Giao anh 5 giờ chiều hôm nay."</div>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px"><strong>Công thức:</strong> [KẾT QUẢ CỤ THỂ] + [THỜI GIAN RÕ] + [QUYỀN LỰA CHỌN]</div>
+    </div>
+  </div>
+  <div id="tc-types-ti" class="tab-content">
+    <div class="card disc-i" style="border-top:4px solid var(--i)">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div class="disc-badge disc-i">I</div><div><h3 style="margin:0;color:var(--i)">Influence — Người Ngoại Giao</h3><p style="margin:0;font-size:13px">Nhanh · Vui vẻ · Thích kết nối · Truyền cảm hứng</p></div></div>
+      <div class="grid2">
+        <div><h4 style="color:var(--i)">🎯 Nhu cầu cốt lõi</h4><div style="background:#FEF3C7;border-radius:8px;padding:12px;font-size:13px;color:#78350F">Được công nhận · Được thích · Vui vẻ · Kết nối · Được chú ý</div><h4 style="color:var(--i);margin-top:16px">✨ Điểm mạnh tự nhiên</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Tạo không khí, gắn kết đội nhóm</li><li>Giỏi thuyết phục, networking rộng</li><li>Truyền cảm hứng mạnh mẽ</li><li>Dễ làm quen, bán ý tưởng tốt</li></ul></div>
+        <div><h4 style="color:#EF4444">⚠️ Nỗi sợ</h4><div style="background:#FFFBEB;border-radius:8px;padding:12px;font-size:13px;color:#78350F">Bị phớt lờ · Bị từ chối · Bị cô lập · Mất cảm hứng</div><h4 style="color:#EF4444;margin-top:16px">🔴 Điểm mù cần cải thiện</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Quyết định theo cảm xúc, thiếu logic</li><li>Hứng nhanh chán nhanh, bỏ dở</li><li>Hứa quá tay, hành động chậm</li><li>Thiếu kỷ luật chi tiết</li></ul></div>
+      </div>
+      <h4 style="margin-top:20px;color:var(--i)">💬 Cách giao tiếp với I</h4>
+      <div class="grid2">
+        <div class="scenario sc-wrong"><div class="sc-label wrong">❌ SAI</div>"Công nghệ này chi phí cao, nhưng sẽ tiết kiệm 20% vận hành, ROI 18 tháng..."</div>
+        <div class="scenario sc-right"><div class="sc-label right">✅ ĐÚNG</div>"Ý tưởng anh hay lắm! Hôm qua có công ty dùng, họ rất khoái. Design đẹp tuyệt, anh sẽ thích!"</div>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px"><strong>Công thức:</strong> [KHEN CHÂN THÀNH] + [KỂ CHUYỆN VỀ NGƯỜI KHÁC] + [TẠO HỨNG THÚ]</div>
+    </div>
+  </div>
+  <div id="tc-types-ts" class="tab-content">
+    <div class="card disc-s" style="border-top:4px solid var(--s)">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div class="disc-badge disc-s">S</div><div><h3 style="margin:0;color:var(--s)">Steadiness — Người Đồng Hành</h3><p style="margin:0;font-size:13px">Chậm · Ổn định · Đáng tin · Trung thành</p></div></div>
+      <div class="grid2">
+        <div><h4 style="color:var(--s)">🎯 Nhu cầu cốt lõi</h4><div style="background:#DCFCE7;border-radius:8px;padding:12px;font-size:13px;color:#14532D">Ổn định · Tin tưởng · Quan hệ bền · Không xung đột · Được hỗ trợ</div><h4 style="color:var(--s);margin-top:16px">🛡️ Điểm mạnh tự nhiên</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Kiên nhẫn, lắng nghe tốt</li><li>Trung thành, bền bỉ không bỏ cuộc</li><li>Hỗ trợ đội nhóm ổn định</li><li>Tạo cảm giác an toàn</li></ul></div>
+        <div><h4 style="color:#EF4444">⚠️ Nỗi sợ</h4><div style="background:#F0FFF4;border-radius:8px;padding:12px;font-size:13px;color:#14532D">Thay đổi đột ngột · Xung đột · Bị bỏ rơi · Bị ép quá mức</div><h4 style="color:#EF4444;margin-top:16px">🔴 Điểm mù cần cải thiện</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Ngại va chạm, im lặng khi thấy vấn đề</li><li>Chậm quyết định, sợ thay đổi</li><li>Khó nói "không", nhận việc quá nhiều</li><li>Chịu đựng quá lâu thay vì nói ra</li></ul></div>
+      </div>
+      <h4 style="margin-top:20px;color:var(--s)">💬 Cách giao tiếp với S</h4>
+      <div class="grid2">
+        <div class="scenario sc-wrong"><div class="sc-label wrong">❌ SAI</div>"Anh phải quyết định ngay, muộn thì mất cơ hội!"</div>
+        <div class="scenario sc-right"><div class="sc-label right">✅ ĐÚNG</div>"Tôi hiểu anh cần suy nghĩ. Không vội. Có thắc mắc gì, tôi sẽ giúp anh từ A–Z."</div>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px"><strong>Công thức:</strong> [LẮNG NGHE] + [REASSURE — YÊN TÂM] + [CAM KẾT HỖ TRỢ]</div>
+    </div>
+  </div>
+  <div id="tc-types-tc" class="tab-content">
+    <div class="card disc-c" style="border-top:4px solid var(--c)">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div class="disc-badge disc-c">C</div><div><h3 style="margin:0;color:var(--c)">Conscientiousness — Người Chi Tiết</h3><p style="margin:0;font-size:13px">Chậm · Chính xác · Hệ thống · Tiêu chuẩn cao</p></div></div>
+      <div class="grid2">
+        <div><h4 style="color:var(--c)">🎯 Nhu cầu cốt lõi</h4><div style="background:#DBEAFE;border-radius:8px;padding:12px;font-size:13px;color:#1E3A5F">Chính xác · Đầy đủ thông tin · Quy trình rõ · Dữ liệu · Công bằng</div><h4 style="color:var(--c);margin-top:16px">📊 Điểm mạnh tự nhiên</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Chính xác, ít cần sửa</li><li>Có hệ thống, kiểm soát lỗi tốt</li><li>Phân tích sâu, không bề ngoài</li><li>Giữ chuẩn chất lượng cao</li></ul></div>
+        <div><h4 style="color:#EF4444">⚠️ Nỗi sợ</h4><div style="background:#EFF6FF;border-radius:8px;padding:12px;font-size:13px;color:#1E3A5F">Sai lầm · Bị lừa · Thiếu thông tin · Quyết định cảm tính · Làm ẩu</div><h4 style="color:#EF4444;margin-top:16px">🔴 Điểm mù cần cải thiện</h4><ul style="padding-left:18px;font-size:14px;color:var(--text2)"><li>Cầu toàn, kéo dài vô hạn</li><li>Chậm quyết định vì muốn chắc chắn</li><li>Soi lỗi nhiều hơn khích lệ</li><li>Lạnh về cảm xúc trong giao tiếp</li></ul></div>
+      </div>
+      <h4 style="margin-top:20px;color:var(--c)">💬 Cách giao tiếp với C</h4>
+      <div class="grid2">
+        <div class="scenario sc-wrong"><div class="sc-label wrong">❌ SAI</div>"Máy này tốt lắm, bạn sẽ thích! Cứ tin tôi đi."</div>
+        <div class="scenario sc-right"><div class="sc-label right">✅ ĐÚNG</div>"CPU: i7 Gen12 4.7GHz · RAM: 16GB DDR5 · SSD: 512GB NVMe · BH: 24 tháng. So với Gen11: nhanh hơn 30%."</div>
+      </div>
+      <div class="alert alert-info" style="margin-top:12px"><strong>Công thức:</strong> [CHI TIẾT CỤ THỂ] + [CON SỐ/SO SÁNH] + [QUY TRÌNH RÕ RÀNG]</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="p-compare" class="page">
+  <h2>⚖️ So Sánh 4 Nhóm</h2>
+  <p>Bảng tham chiếu nhanh khi gặp người trong thực tế:</p>
+  <div style="overflow-x:auto">
+  <table>
+    <tr><th>Khía cạnh</th><th style="color:var(--d)">⚡ D</th><th style="color:var(--i)">✨ I</th><th style="color:var(--s)">🛡️ S</th><th style="color:var(--c)">📊 C</th></tr>
+    <tr><td><strong>Tốc độ</strong></td><td>Nhanh</td><td>Nhanh</td><td>Chậm</td><td>Chậm</td></tr>
+    <tr><td><strong>Ưu tiên</strong></td><td>Công việc</td><td>Con người</td><td>Con người</td><td>Công việc</td></tr>
+    <tr><td><strong>Câu hỏi đầu tiên</strong></td><td>"Bao nhiêu? Bao lâu?"</td><td>"Ai dùng? Đẹp không?"</td><td>"Em sợ mua sai..."</td><td>"Chi tiết ra sao?"</td></tr>
+    <tr><td><strong>Động lực</strong></td><td>Thắng, kết quả</td><td>Được thích, vui</td><td>Ổn định, an toàn</td><td>Chính xác, đúng</td></tr>
+    <tr><td><strong>Nỗi sợ</strong></td><td>Mất kiểm soát</td><td>Bị phớt lờ</td><td>Xung đột</td><td>Sai lầm</td></tr>
+    <tr><td><strong>Từ có sức mạnh</strong></td><td>"Nhanh, tốt nhất"</td><td>"Đẹp, vui, nhiều người"</td><td>"Yên tâm, hỗ trợ"</td><td>"Chính xác, công bằng"</td></tr>
+    <tr><td><strong>Tránh nói</strong></td><td>Lòng vòng, dài dòng</td><td>Khô khan, chỉ số</td><td>Áp lực, vội vàng</td><td>Mơ hồ, thổi phồng</td></tr>
+    <tr><td><strong>Khi bị stress</strong></td><td>Kiểm soát chặt, áp đặt</td><td>Cảm tính, phân tán</td><td>Co lại, im lặng</td><td>Cầu toàn, soi lỗi</td></tr>
+  </table>
+  </div>
+  <h3>🔑 Cách phân biệt nhanh từng cặp</h3>
+  <div class="grid2">
+    <div class="card-sm"><h4>D vs I — Cùng nhanh, khác ưu tiên</h4><table><tr><th>Dấu hiệu</th><th style="color:var(--d)">D</th><th style="color:var(--i)">I</th></tr><tr><td>Lúc họp</td><td>Vào thẳng vấn đề</td><td>Bắt đầu kết nối</td></tr><tr><td>Email</td><td>1–2 dòng ngắn</td><td>Dài, có emoji</td></tr><tr><td>Mắt</td><td>Trực tiếp, cạnh tranh</td><td>Trực tiếp, kết nối</td></tr></table></div>
+    <div class="card-sm"><h4>S vs C — Cùng chậm, khác nỗi sợ</h4><table><tr><th>Dấu hiệu</th><th style="color:var(--s)">S</th><th style="color:var(--c)">C</th></tr><tr><td>Khi vấn đề</td><td>Im lặng, lo sợ</td><td>Hỏi chi tiết, phân tích</td></tr><tr><td>Quyết định</td><td>Cần an toàn</td><td>Cần dữ liệu</td></tr><tr><td>Mắt</td><td>Nhìn xuống, né</td><td>Chăm chú, soi kỹ</td></tr></table></div>
+  </div>
+</section>
+
+<!-- DETECT — ĐẦY ĐỦ 4 NHÓM TÍN HIỆU -->
+<section id="p-detect" class="page">
+  <h2>🔍 Kỹ Thuật Nhận Diện</h2>
+  <div class="alert alert-info">💡 <strong>Nguyên tắc vàng:</strong> Lắng nghe <strong>câu hỏi đầu tiên</strong> — đó là 80% bằng chứng. Câu hỏi tiết lộ ưu tiên thật sự của người đó.</div>
+
+  <h3>1. Câu hỏi đầu tiên (Cách nhanh nhất)</h3>
+  <div class="grid4">
+    <div class="disc-card disc-d"><div class="disc-badge disc-d" style="margin-bottom:12px">D</div><p style="font-size:13px;font-weight:700;color:var(--d)">Hỏi về kết quả:</p><p style="font-size:13px">"Bao nhiêu tiền?"<br>"Bao lâu xong?"<br>"Ai chịu trách nhiệm?"</p></div>
+    <div class="disc-card disc-i"><div class="disc-badge disc-i" style="margin-bottom:12px">I</div><p style="font-size:13px;font-weight:700;color:var(--i)">Hỏi về người:</p><p style="font-size:13px">"Ai cũng dùng sao?"<br>"Design đẹp không?"<br>"Nhiều người khoái không?"</p></div>
+    <div class="disc-card disc-s"><div class="disc-badge disc-s" style="margin-bottom:12px">S</div><p style="font-size:13px;font-weight:700;color:var(--s)">Hỏi về an toàn:</p><p style="font-size:13px">"Có thể giúp em không?"<br>"Em sợ mua sai..."<br>"Có hỗ trợ sau không?"</p></div>
+    <div class="disc-card disc-c"><div class="disc-badge disc-c" style="margin-bottom:12px">C</div><p style="font-size:13px;font-weight:700;color:var(--c)">Hỏi về chi tiết:</p><p style="font-size:13px">"CPU, RAM bao nhiêu?"<br>"Có bằng chứng không?"<br>"So sánh được không?"</p></div>
+  </div>
+
+  <h3>2. Ngôn ngữ cơ thể — 4 Nhóm Tín Hiệu Theo Từng DISC</h3>
+  <p style="color:var(--text2);font-size:14px">Mỗi nhóm DISC có dấu hiệu cơ thể đặc trưng riêng. Quan sát <strong>tổng hợp cả 4 nhóm tín hiệu</strong> để đọc vị chính xác:</p>
+
+  <!-- NHÓM 1: MẮT -->
+  <div class="bl-group">
+    <div class="bl-group-header"><span class="bl-group-icon">👀</span><span class="bl-group-title">Nhóm 1: Mắt (Eye Contact)</span></div>
+    <div class="bl-signals">
+      <div class="bl-signal sig-d"><div class="bl-disc" style="background:#B85450">D</div><div class="bl-val">Mắt sáng, nhìn thẳng trực tiếp</div><div class="bl-meaning">Tự tin, quyết đoán, muốn kiểm soát cuộc trò chuyện</div></div>
+      <div class="bl-signal sig-i"><div class="bl-disc" style="background:#D6A84F">I</div><div class="bl-val">Mắt sáng, nhìn để kết nối + cười</div><div class="bl-meaning">Hứng thú, muốn giao tiếp, tìm kiếm phản hồi tích cực</div></div>
+      <div class="bl-signal sig-s"><div class="bl-disc" style="background:#6BA368">S</div><div class="bl-val">Mắt nhìn xuống hoặc né tránh</div><div class="bl-meaning">E dè, sợ xung đột, không tự tin, đang cân nhắc</div></div>
+      <div class="bl-signal sig-c"><div class="bl-disc" style="background:#5B8DB8">C</div><div class="bl-val">Mắt chăm chú, nhìn soi kỹ từng chi tiết</div><div class="bl-meaning">Đang phân tích, đánh giá, tìm điểm sai hoặc chưa rõ</div></div>
+    </div>
+    <div style="margin-top:10px;padding:10px 12px;background:#F8F5F0;border-radius:8px;font-size:12px;color:var(--text2)">
+      <strong>Tín hiệu chung cần biết:</strong> Mắt nhìn đồng hồ liên tục → Vội vàng, muốn kết thúc sớm (thường gặp ở D). · Mắt tối, nhìn sang hông → E dè, không tin tưởng. · Mắt nhíu lại → Lo lắng, đang suy nghĩ sâu hoặc không hài lòng.
+    </div>
+  </div>
+
+  <!-- NHÓM 2: GIỌNG NÓI -->
+  <div class="bl-group">
+    <div class="bl-group-header"><span class="bl-group-icon">🗣️</span><span class="bl-group-title">Nhóm 2: Giọng Nói & Tốc Độ Nói (Voice Tone)</span></div>
+    <div class="bl-signals">
+      <div class="bl-signal sig-d"><div class="bl-disc" style="background:#B85450">D</div><div class="bl-val">Nhanh, lớn, rõ ràng, quyết đoán</div><div class="bl-meaning">Tự tin cao, muốn kiểm soát, ít dừng lại chờ phản hồi</div></div>
+      <div class="bl-signal sig-i"><div class="bl-disc" style="background:#D6A84F">I</div><div class="bl-val">Nhanh, vui vẻ, hay lên giọng + cười</div><div class="bl-meaning">Hứng thú, năng lượng cao, thích kể chuyện và được phản hồi</div></div>
+      <div class="bl-signal sig-s"><div class="bl-disc" style="background:#6BA368">S</div><div class="bl-val">Chậm, nhỏ nhẹ, dừng nhiều</div><div class="bl-meaning">Cân nhắc kỹ, không muốn gây áp lực, đang lo lắng ngầm</div></div>
+      <div class="bl-signal sig-c"><div class="bl-disc" style="background:#5B8DB8">C</div><div class="bl-val">Chậm, đều, có hệ thống, ít cảm xúc</div><div class="bl-meaning">Đang xử lý logic, chọn lựa từ ngữ cẩn thận, cần sự chính xác</div></div>
+    </div>
+    <div style="margin-top:10px;padding:10px 12px;background:#F8F5F0;border-radius:8px;font-size:12px;color:var(--text2)">
+      <strong>Tín hiệu chung cần biết:</strong> Giọng run hoặc khàn → Căng thẳng, sợ hãi (thường S). · Giọng thấp đều → Cân nhắc logic (C). · Giọng cao rung → Hứng thú (I). · Nói cụt lủn, ngắt câu → Vội và quyết đoán (D).
+    </div>
+  </div>
+
+  <!-- NHÓM 3: CƠ THỂ & KHOẢNG CÁCH -->
+  <div class="bl-group">
+    <div class="bl-group-header"><span class="bl-group-icon">🙌</span><span class="bl-group-title">Nhóm 3: Cơ Thể & Khoảng Cách (Body & Space)</span></div>
+    <div class="bl-signals">
+      <div class="bl-signal sig-d"><div class="bl-disc" style="background:#B85450">D</div><div class="bl-val">Cơ thể mở, đứng thẳng, tiến về phía trước</div><div class="bl-meaning">Tự tin, muốn chiếm lĩnh không gian, sẵn sàng quyết định</div></div>
+      <div class="bl-signal sig-i"><div class="bl-disc" style="background:#D6A84F">I</div><div class="bl-val">Cử chỉ tay nhiều, linh hoạt, thích đứng gần</div><div class="bl-meaning">Biểu đạt cảm xúc qua cơ thể, muốn kết nối thân thiết</div></div>
+      <div class="bl-signal sig-s"><div class="bl-disc" style="background:#6BA368">S</div><div class="bl-val">Cơ thể cứng, vai hơi hạ, giữ khoảng cách</div><div class="bl-meaning">Đang phòng thủ, cần an toàn, không muốn bị xâm lấn</div></div>
+      <div class="bl-signal sig-c"><div class="bl-disc" style="background:#5B8DB8">C</div><div class="bl-val">Cơ thể kiểm soát, ít cử chỉ, giữ khoảng cách chuyên nghiệp</div><div class="bl-meaning">Cẩn trọng, đang quan sát và đánh giá trước khi tương tác</div></div>
+    </div>
+    <div style="margin-top:10px;padding:10px 12px;background:#F8F5F0;border-radius:8px;font-size:12px;color:var(--text2)">
+      <strong>Tín hiệu chung cần biết:</strong> Nghiêng người về phía bạn → Tin tưởng, hứng thú, sẵn sàng lắng nghe. · Lùi lại hoặc quay hông → Không tin, muốn bảo vệ bản thân. · Tay chéo tay → Không thoải mái, đang phòng thủ. · Tay mở, lòng bàn tay hướng lên → Cởi mở, sẵn sàng.
+    </div>
+  </div>
+
+  <!-- NHÓM 4: HÀNH ĐỘNG -->
+  <div class="bl-group">
+    <div class="bl-group-header"><span class="bl-group-icon">🤲</span><span class="bl-group-title">Nhóm 4: Hành Động Cụ Thể (Behavioral Actions)</span></div>
+    <div class="bl-signals">
+      <div class="bl-signal sig-d"><div class="bl-disc" style="background:#B85450">D</div><div class="bl-val">Nhìn đồng hồ, hỏi thẳng giá, chốt nhanh</div><div class="bl-meaning">Tôn trọng thời gian, muốn kết quả ngay, không thích quy trình dài</div></div>
+      <div class="bl-signal sig-i"><div class="bl-disc" style="background:#D6A84F">I</div><div class="bl-val">Kể chuyện, hỏi về người dùng khác, chụp ảnh sản phẩm</div><div class="bl-meaning">Muốn xác nhận xã hội, thích trải nghiệm, quan tâm đến cảm xúc</div></div>
+      <div class="bl-signal sig-s"><div class="bl-disc" style="background:#6BA368">S</div><div class="bl-val">Hỏi về bảo hành, hỗ trợ sau, gật đầu nhiều</div><div class="bl-meaning">Cần yên tâm lâu dài, muốn được đồng hành, sợ bị bỏ rơi sau mua</div></div>
+      <div class="bl-signal sig-c"><div class="bl-disc" style="background:#5B8DB8">C</div><div class="bl-val">Xem spec kỹ, so sánh, hỏi bằng chứng, ghi chép</div><div class="bl-meaning">Cần dữ liệu đầy đủ trước khi quyết định, không chấp nhận ước chừng</div></div>
+    </div>
+    <div style="margin-top:10px;padding:10px 12px;background:#F8F5F0;border-radius:8px;font-size:12px;color:var(--text2)">
+      <strong>Tín hiệu mua hàng:</strong> Chạm vào sản phẩm, xem kỹ → ✅ Muốn mua. · Hỏi bảo hành, giao hàng → ✅ Chuẩn bị quyết định. · Mở ví hoặc lấy điện thoại → ✅ Sắp chốt. · Bỏ tay ra, quay đi → ❌ Không muốn mua.
+    </div>
+  </div>
+
+  <h3>3. Kỹ thuật "Bắt xung đột" lời nói vs cơ thể</h3>
+  <div class="alert alert-warn">⚠️ Khi lời nói và cơ thể <strong>mâu thuẫn</strong> → <strong>Cơ thể là sự thật!</strong> Lời nói chỉ chiếm 7% tác động giao tiếp.</div>
+  <div class="grid2">
+    <div class="scenario">
+      <div class="sc-label" style="color:var(--d)">Tình huống 1</div>
+      <strong>Nói:</strong> "Quá mắc rồi!"<br>
+      <strong>Cơ thể:</strong> Mắt sáng, nghiêng lại, chạm vào sản phẩm, hỏi bảo hành<br>
+      <strong>Đọc vị:</strong> Muốn mua! Chỉ sợ "không xứng đáng" hoặc ví không đủ.<br>
+      <strong>Xử lý:</strong> Đừng hạ giá ngay — hãy đề xuất trả góp hoặc tặng kèm.
+    </div>
+    <div class="scenario">
+      <div class="sc-label" style="color:var(--i)">Tình huống 2</div>
+      <strong>Nói:</strong> "Hay lắm ế!"<br>
+      <strong>Cơ thể:</strong> Mắt tối, tay chéo, không chạm sản phẩm, nghiêng lùi<br>
+      <strong>Đọc vị:</strong> Đang giả vờ hứng thú. Thực sự lo lắng hoặc không tin tưởng.<br>
+      <strong>Xử lý:</strong> Hỏi thẳng — "Có điều gì bạn còn băn khoăn không?"
+    </div>
+  </div>
+
+  <h3>4. Bảng tổng hợp nhanh — Nhận diện trong 60 giây</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <tr><th>Tín hiệu quan sát</th><th style="color:var(--d)">⚡ D</th><th style="color:var(--i)">✨ I</th><th style="color:var(--s)">🛡️ S</th><th style="color:var(--c)">📊 C</th></tr>
+    <tr><td><strong>Mắt</strong></td><td>Thẳng, tự tin</td><td>Sáng, cười</td><td>Xuống, né</td><td>Chăm chú, soi</td></tr>
+    <tr><td><strong>Giọng</strong></td><td>Nhanh, lớn</td><td>Nhanh, vui</td><td>Chậm, nhỏ</td><td>Chậm, đều</td></tr>
+    <tr><td><strong>Cơ thể</strong></td><td>Mở, tiến về phía trước</td><td>Linh hoạt, gần</td><td>Cứng, lùi</td><td>Kiểm soát, xa</td></tr>
+    <tr><td><strong>Hành động đặc trưng</strong></td><td>Nhìn đồng hồ, hỏi giá</td><td>Kể chuyện, hỏi ai dùng</td><td>Hỏi bảo hành, gật đầu</td><td>Xem spec, ghi chép</td></tr>
+    <tr><td><strong>Câu hỏi đặc trưng</strong></td><td>"Bao lâu? Bao nhiêu?"</td><td>"Đẹp không? Ai dùng?"</td><td>"Có hỗ trợ không?"</td><td>"Chi tiết ra sao?"</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- COMM -->
+<section id="p-comm" class="page">
+  <h2>💬 Giao Tiếp Hiệu Quả</h2>
+  <div class="alert alert-info">💡 <strong>Nguyên tắc vàng:</strong> Đừng nói theo cách <em>bạn thích</em> — hãy nói theo cách <em>người ta nghe được</em>.</div>
+  <h3>Cùng 1 tình huống — 4 cách nói khác nhau</h3>
+  <p>Ví dụ: Báo cáo doanh số Q3 tăng 30%</p>
+  <div class="grid2">
+    <div class="disc-card disc-d" style="border-top:3px solid var(--d)"><span class="pill pill-d">D</span><p style="margin-top:10px;font-size:14px">"Q3 đạt 150% KPI. Tăng 30% so Q2. Năng suất 15M/người."</p></div>
+    <div class="disc-card disc-i" style="border-top:3px solid var(--i)"><span class="pill pill-i">I</span><p style="margin-top:10px;font-size:14px">"Q3 tuyệt vời! Nhóm bán hàng siêu tốt, mọi người thích đấy. Tăng 30%!"</p></div>
+    <div class="disc-card disc-s" style="border-top:3px solid var(--s)"><span class="pill pill-s">S</span><p style="margin-top:10px;font-size:14px">"Q3 mọi người cố gắng hết sức. Cả team rất chăm chỉ, đạt 150% KPI. Mọi người yên tâm nhé."</p></div>
+    <div class="disc-card disc-c" style="border-top:3px solid var(--c)"><span class="pill pill-c">C</span><p style="margin-top:10px;font-size:14px">"Q3: 150% KPI (150M/100M). Tăng 30% vs Q2 (115M). Năng suất: 15M/người."</p></div>
+  </div>
+  <h3>Ma trận giao tiếp đầy đủ</h3>
+  <table>
+    <tr><th>Nhóm</th><th>Muốn nghe</th><th>Từ có sức mạnh</th><th>Công thức</th></tr>
+    <tr><td><span class="pill pill-d">D</span></td><td>Kết quả, tốc độ, quyền lực</td><td>"Nhanh nhất", "Tốt nhất", "Kiểm soát"</td><td>Kết quả + Thời gian + Quyền chọn</td></tr>
+    <tr><td><span class="pill pill-i">I</span></td><td>Khen, kết nối, câu chuyện</td><td>"Vui vẻ", "Đẹp tuyệt", "Người khác cũng..."</td><td>Khen + Kể chuyện + Tạo hứng thú</td></tr>
+    <tr><td><span class="pill pill-s">S</span></td><td>An toàn, hỗ trợ, từ từ</td><td>"Yên tâm", "Tôi hỗ trợ", "Cùng nhau"</td><td>Lắng nghe + Reassure + Hỗ trợ</td></tr>
+    <tr><td><span class="pill pill-c">C</span></td><td>Chi tiết, logic, bằng chứng</td><td>"Chính xác", "Công bằng", "Con số"</td><td>Chi tiết + Con số + Quy trình</td></tr>
+  </table>
+  <h3>🤝 Đàm phán theo từng nhóm</h3>
+  <div class="alert alert-info">💡 <strong>Nguyên tắc đàm phán:</strong> Luôn đưa ra <strong>ít nhất 3 lựa chọn</strong> — không bao giờ chỉ hạ giá đơn thuần.</div>
+  <div class="grid2">
+    <div class="card-sm disc-d" style="border-left:4px solid var(--d)"><h4 style="color:var(--d)">⚡ Đàm phán với D</h4><p style="font-size:13px">Nhanh · Rõ · Trao quyền lực<br>"Có 3 cách: A, B, C. Anh chọn cái nào?"<br>Đừng kéo dài — D sẽ bỏ đi.</p></div>
+    <div class="card-sm disc-i" style="border-left:4px solid var(--i)"><h4 style="color:var(--i)">✨ Đàm phán với I</h4><p style="font-size:13px">Kết nối · Khen · Kể chuyện<br>Nếu mua hôm nay → khen + tặng kèm<br>I mua vì cảm xúc, không phải logic.</p></div>
+    <div class="card-sm disc-s" style="border-left:4px solid var(--s)"><h4 style="color:var(--s)">🛡️ Đàm phán với S</h4><p style="font-size:13px">Lắng nghe · Yên tâm · Hỗ trợ sau<br>"Không vội. Có trả góp không lãi."<br>Nhấn mạnh bảo hành, support 24/7.</p></div>
+    <div class="card-sm disc-c" style="border-left:4px solid var(--c)"><h4 style="color:var(--c)">📊 Đàm phán với C</h4><p style="font-size:13px">Bảng so sánh · Con số · Công bằng<br>"Hạ 1M + tặng 500k + giao miễn phí = tiết kiệm 1.8M"<br>C cần thấy logic của việc hạ giá.</p></div>
+  </div>
+</section>
+
+<!-- APPLY -->
+<section id="p-apply" class="page">
+  <h2>🎯 Ứng Dụng Thực Tế</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('apply','a1')" id="tab-apply-a1">💼 Bán hàng</div>
+    <div class="tab" onclick="switchTab('apply','a2')" id="tab-apply-a2">👥 Quản lý</div>
+    <div class="tab" onclick="switchTab('apply','a3')" id="tab-apply-a3">❤️ Gia đình</div>
+    <div class="tab" onclick="switchTab('apply','a4')" id="tab-apply-a4">🏆 Teamwork</div>
+  </div>
+  <div id="tc-apply-a1" class="tab-content active"><h3>Quy trình 7 bước bán hàng hoàn chỉnh</h3><div id="steps7"></div></div>
+  <div id="tc-apply-a2" class="tab-content">
+    <h3>Quản lý theo từng nhóm</h3>
+    <table>
+      <tr><th>Tình huống</th><th style="color:var(--d)">D</th><th style="color:var(--i)">I</th><th style="color:var(--s)">S</th><th style="color:var(--c)">C</th></tr>
+      <tr><td><strong>Giao việc</strong></td><td>Mục tiêu + deadline</td><td>Không khí + ý nghĩa</td><td>Hỗ trợ rõ + không áp lực</td><td>Quy trình + tiêu chuẩn</td></tr>
+      <tr><td><strong>Góp ý</strong></td><td>Thẳng, tập trung kết quả</td><td>Khen trước + góp ý nhẹ</td><td>Riêng tư + dịu dàng</td><td>Chi tiết + bằng chứng</td></tr>
+      <tr><td><strong>Khen thưởng</strong></td><td>Thách thức mới, thăng tiến</td><td>Công nhận trước đám đông</td><td>Ổn định, ít xáo trộn</td><td>Rõ ràng + tiêu chuẩn cao</td></tr>
+      <tr><td><strong>Tạo động lực</strong></td><td>Cạnh tranh, KPI cao</td><td>Sự kiện team, vui vẻ</td><td>Môi trường hòa hợp</td><td>Tiêu chuẩn chất lượng</td></tr>
+    </table>
+    <div class="alert alert-warn">⚠️ DISC <strong>không nên</strong> là công cụ duy nhất trong tuyển dụng. Cần kết hợp phỏng vấn năng lực, kiểm tra kỹ thuật và đánh giá văn hóa.</div>
+  </div>
+  <div id="tc-apply-a3" class="tab-content">
+    <h3>DISC trong gia đình</h3>
+    <div class="grid2">
+      <div class="card-sm"><h4>Vì sao hay cãi nhau?</h4><p style="font-size:14px">Thường là vì mỗi người đang <strong>nói theo kiểu của mình</strong>, không phải kiểu người kia cần nghe.</p><div class="scenario">D muốn giải quyết nhanh → S cần nói cho thấu<br>C cần phân tích → I cần cảm xúc<br>S cần ổn định → D muốn thay đổi</div></div>
+      <div class="card-sm"><h4>Cách thể hiện tình yêu của từng nhóm</h4><p style="font-size:14px"><span class="pill pill-d">D</span> Giải quyết vấn đề thay bạn<br><span class="pill pill-i">I</span> Nói lời yêu thương, tạo kỷ niệm<br><span class="pill pill-s">S</span> Chăm sóc, ở bên, làm đều đặn<br><span class="pill pill-c">C</span> Nhắc kỹ, lo chu đáo, chuẩn bị</p></div>
+    </div>
+    <div class="alert alert-info">💡 Khi người thân làm điều bạn không hiểu — trước khi phán xét, hãy hỏi: "Họ đang ưu tiên điều gì?"</div>
+  </div>
+  <div id="tc-apply-a4" class="tab-content">
+    <h3>Teamwork hiệu quả với DISC</h3>
+    <div class="card-sm" style="margin-bottom:16px"><h4>Một team lý tưởng cần đủ 4 màu:</h4>
+      <div class="grid4">
+        <div style="text-align:center;padding:12px;background:#FEE2E2;border-radius:8px"><div class="disc-badge disc-d" style="margin:0 auto 8px">D</div><p style="font-size:12px;color:var(--d);font-weight:700">Kéo tiến độ<br>Ra quyết định</p></div>
+        <div style="text-align:center;padding:12px;background:#FEF3C7;border-radius:8px"><div class="disc-badge disc-i" style="margin:0 auto 8px">I</div><p style="font-size:12px;color:var(--i);font-weight:700">Tạo năng lượng<br>Kết nối</p></div>
+        <div style="text-align:center;padding:12px;background:#DCFCE7;border-radius:8px"><div class="disc-badge disc-s" style="margin:0 auto 8px">S</div><p style="font-size:12px;color:var(--s);font-weight:700">Giữ ổn định<br>Duy trì hệ thống</p></div>
+        <div style="text-align:center;padding:12px;background:#DBEAFE;border-radius:8px"><div class="disc-badge disc-c" style="margin:0 auto 8px">C</div><p style="font-size:12px;color:var(--c);font-weight:700">Đảm bảo chất lượng<br>Kiểm soát lỗi</p></div>
+      </div>
+    </div>
+    <h4>8 phong cách lãnh đạo (pha trộn DISC)</h4>
+    <div class="grid2">
+      <div class="card-sm" style="font-size:13px"><strong style="color:var(--d)">D:</strong> Chỉ huy — Quyết đoán, mục tiêu rõ<br><strong style="color:var(--i)">I:</strong> Hăng hái — Truyền cảm hứng<br><strong style="color:var(--d)">D/I:</strong> Tiên phong — Đột phá, năng động<br><strong style="color:var(--i)">I/S:</strong> Tán đồng — Hòa đồng, hỗ trợ</div>
+      <div class="card-sm" style="font-size:13px"><strong style="color:var(--s)">S:</strong> Hòa nhập — Ổn định, đoàn kết<br><strong style="color:var(--c)">C:</strong> Thận trọng — Chính xác, hệ thống<br><strong style="color:var(--c)">C/D:</strong> Kiên quyết — Logic + Hành động<br><strong style="color:var(--s)">S/C:</strong> Khiêm nhường — Kiên nhẫn + Chính xác</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="p-quiz" class="page">
+  <h2>✍️ Tự Đánh Giá DISC</h2>
+  <p>Trả lời 20 câu hỏi dựa trên hành vi <strong>thực tế</strong> của bạn, không phải lý tưởng. Không có câu trả lời đúng/sai.</p>
+  <div id="quiz-wrap"></div>
+  <div id="quiz-result" style="display:none"></div>
+</section>
+
+<!-- FLASHCARD GAME -->
+<section id="p-flash" class="page">
+  <h2>🃏 Flashcard Game</h2>
+  <p>Đọc tình huống → Đoán nhóm DISC → Lật thẻ để xem đáp án. Luyện khả năng đọc vị nhanh!</p>
+  <div class="prog-wrap" style="margin-bottom:6px"><div id="fc-progress-bar" class="prog-fill" style="width:0%;background:var(--i)"></div></div>
+  <div style="text-align:center;font-size:13px;color:var(--text2);margin-bottom:16px">Thẻ <strong id="fc-counter">1</strong> / <strong id="fc-total">12</strong></div>
+  <div class="fc-wrap" onclick="flipCard()" id="fc-wrap">
+    <div class="fc" id="fc-card">
+      <div class="fc-f"><div class="fc-hint">TÌNH HUỐNG — nhấn để lật</div><div class="fc-text" id="fc-front-text"></div></div>
+      <div class="fc-b" id="fc-back"><div class="fc-hint" style="color:rgba(255,255,255,.7)">ĐÁP ÁN</div><div id="fc-disc-badge" style="width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px;color:#fff;margin:0 auto 10px"></div><div id="fc-disc-name" style="font-weight:700;font-size:15px;margin-bottom:6px"></div><div class="fc-tip" id="fc-tip-text"></div></div>
+    </div>
+  </div>
+  <div class="fc-feedback" id="fc-feedback"></div>
+  <div class="fc-btns">
+    <button class="fc-guess" style="background:var(--d)" onclick="guessDisc('D')">⚡ D</button>
+    <button class="fc-guess" style="background:var(--i)" onclick="guessDisc('I')">✨ I</button>
+    <button class="fc-guess" style="background:var(--s)" onclick="guessDisc('S')">🛡️ S</button>
+    <button class="fc-guess" style="background:var(--c)" onclick="guessDisc('C')">📊 C</button>
+  </div>
+  <div class="fc-nav">
+    <button class="fc-nav-btn" id="fc-prev" onclick="prevCard()">← Trước</button>
+    <button class="fc-nav-btn next" id="fc-next" onclick="nextCard()">Tiếp theo →</button>
+  </div>
+  <div class="fc-score">Điểm: <strong id="fc-score">0</strong> / <span id="fc-attempted">0</span></div>
+  <div id="fc-finish" style="display:none;margin-top:16px"></div>
+</section>
+
+<!-- TEAM MAP -->
+<section id="p-team" class="page">
+  <h2>👥 Bản Đồ Team</h2>
+  <p>Thêm thành viên vào từng nhóm để thấy cân bằng của team bạn và biết đang thiếu phong cách nào.</p>
+  <div class="tm-input-row">
+    <input class="tm-input" id="tm-name-input" placeholder="Nhập tên thành viên..." onkeydown="if(event.key==='Enter')addMember(currentTmGroup)">
+    <button class="tm-add-btn" style="background:var(--d)" onclick="addMember('D')">+ Thêm vào D</button>
+    <button class="tm-add-btn" style="background:var(--i)" onclick="addMember('I')">+ Thêm vào I</button>
+    <button class="tm-add-btn" style="background:var(--s)" onclick="addMember('S')">+ Thêm vào S</button>
+    <button class="tm-add-btn" style="background:var(--c)" onclick="addMember('C')">+ Thêm vào C</button>
+  </div>
+  <div class="tm-zones">
+    <div class="tm-zone">
+      <div class="tm-zone-header"><div class="tm-zone-badge" style="background:var(--d)">D</div><div><div class="tm-zone-name" style="color:var(--d)">Dominance</div><div class="tm-zone-role">Kéo tiến độ · Ra quyết định</div></div></div>
+      <div class="tm-drop" id="tm-zone-D"><span class="tm-empty">Chưa có thành viên</span></div>
+    </div>
+    <div class="tm-zone">
+      <div class="tm-zone-header"><div class="tm-zone-badge" style="background:var(--i)">I</div><div><div class="tm-zone-name" style="color:var(--i)">Influence</div><div class="tm-zone-role">Tạo năng lượng · Kết nối</div></div></div>
+      <div class="tm-drop" id="tm-zone-I"><span class="tm-empty">Chưa có thành viên</span></div>
+    </div>
+    <div class="tm-zone">
+      <div class="tm-zone-header"><div class="tm-zone-badge" style="background:var(--s)">S</div><div><div class="tm-zone-name" style="color:var(--s)">Steadiness</div><div class="tm-zone-role">Giữ ổn định · Hỗ trợ</div></div></div>
+      <div class="tm-drop" id="tm-zone-S"><span class="tm-empty">Chưa có thành viên</span></div>
+    </div>
+    <div class="tm-zone">
+      <div class="tm-zone-header"><div class="tm-zone-badge" style="background:var(--c)">C</div><div><div class="tm-zone-name" style="color:var(--c)">Conscientiousness</div><div class="tm-zone-role">Đảm bảo chất lượng · Kiểm soát lỗi</div></div></div>
+      <div class="tm-drop" id="tm-zone-C"><span class="tm-empty">Chưa có thành viên</span></div>
+    </div>
+  </div>
+  <div class="tm-analysis" id="tm-analysis">
+    <h4 style="margin-bottom:12px">PHÂN TÍCH TEAM</h4>
+    <div id="tm-analysis-content"><p style="font-size:13px;color:var(--text2)">Chưa có thành viên. Thêm thành viên vào các nhóm để xem phân tích.</p></div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="p-road" class="page">
+  <h2>🗺️ Lộ Trình Học DISC</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('road','r7')" id="tab-road-r7">📅 7 Ngày</div>
+    <div class="tab" onclick="switchTab('road','r30')" id="tab-road-r30">📆 30 Ngày</div>
+  </div>
+  <div id="tc-road-r7" class="tab-content active"><h3>Lộ trình học 7 ngày — từ nền tảng đến thực chiến</h3><div id="road7"></div></div>
+  <div id="tc-road-r30" class="tab-content">
+    <h3>Kế hoạch duy trì 30 ngày</h3>
+    <div class="grid2">
+      <div class="card-sm"><h4>Tuần 1–2: Ôn lại nền tảng</h4><ul style="font-size:14px;padding-left:18px;color:var(--text2)"><li>Ôn 1–2 bài/ngày (20 phút)</li><li>Buổi tối: Ghi nhật ký — Hôm nay gặp ai, họ là D/I/S/C?</li><li>Viết lại 1 câu bạn nói chưa đúng kiểu</li></ul></div>
+      <div class="card-sm"><h4>Tuần 3–4: Vận dụng thực tế</h4><ul style="font-size:14px;padding-left:18px;color:var(--text2)"><li>Sáng: Chuẩn bị — Hôm nay gặp ai? Kiểu gì? Nói gì?</li><li>Tối: Ghi lại kết quả — Đúng kiểu chưa?</li><li>Chọn 3 mối quan hệ khó để áp dụng</li></ul></div>
+    </div>
+    <div class="card-sm" style="margin-top:12px"><h4>Ngày 30: Tự kiểm định</h4><ul style="font-size:14px;padding-left:18px;color:var(--text2)"><li>✅ Nhận diện D/I/S/C trong 1–2 phút</li><li>✅ Nói chuyện khác với mỗi kiểu</li><li>✅ Đọc được body language và tìm "xung đột"</li><li>✅ Áp dụng quy trình 5–7 bước thực tế</li><li>✅ Giảm xung đột trong giao tiếp</li></ul></div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="p-check" class="page">
+  <h2>✅ Checklist Hàng Ngày</h2>
+  <p>Kiểm tra 3 thời điểm trong ngày để xây thói quen DISC:</p>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">☀️ Sáng — Chuẩn bị</h3><div id="cl-morning"></div></div>
+    <div class="card"><h3 style="margin-top:0">🌤️ Trong ngày — Thực hành</h3><div id="cl-noon"></div></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">🌙 Tối — Phản tư</h3><div id="cl-evening"></div></div>
+  <button onclick="resetChecklist()" style="margin-top:12px;padding:10px 20px;background:var(--border);border:none;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text2)">🔄 Reset checklist</button>
+  <div style="margin-top:8px;font-size:13px;color:var(--text3)">Tiến độ hôm nay: <span id="cl-progress">0/0</span></div>
+  <div class="prog-wrap" style="margin-top:6px"><div id="prog-fill" class="prog-fill" style="width:0%;background:var(--s)"></div></div>
+</section>
+
+</main>
+</div>
+<script>
+/* ── NAV ── */
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+}
+function switchTab(page,id){
+  const p=document.getElementById('p-'+page);
+  p.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  p.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+page+'-'+id).classList.add('active');
+  document.getElementById('tc-'+page+'-'+id).classList.add('active');
+}
+
+/* ── 7 STEPS ── */
+const steps=[
+  {n:1,c:'#B85450',t:'Chào + Quan sát',d:'Tạo cảm giác chào đón. Quan sát: nói nhanh/chậm? Hỏi gì? Cơ thể thế nào? → Xác định nhóm D/I/S/C'},
+  {n:2,c:'#D6A84F',t:'Hỏi + Xác định nhu cầu',d:'Lắng nghe để biết khách thật sự muốn gì. D=1 phút · I=3 phút · S=5 phút · C=5 phút (nhiều câu hỏi chi tiết)'},
+  {n:3,c:'#6BA368',t:'Trình bày giải pháp',d:'Nói theo "ngôn ngữ" của khách: D=ngắn gọn · I=cảm hứng · S=reassure · C=chi tiết+bằng chứng'},
+  {n:4,c:'#5B8DB8',t:'Đề cập giá',d:'Nhắc giá và quan sát phản ứng ngay. Tìm xem khách lo ở điểm nào (giá? chất lượng? hỗ trợ?)'},
+  {n:5,c:'#9B59B6',t:'Đàm phán',d:'Đưa ≥3 lựa chọn, không bao giờ chỉ hạ giá. Mỗi lựa chọn phù hợp với lý do từ chối của khách'},
+  {n:6,c:'#E67E22',t:'Xác nhận điều khoản',d:'Lặp lại rõ: sản phẩm + giá + điều khoản + bảo hành + giao hàng. Hỏi "Bạn đồng ý?" → Tránh hối hận mua hàng'},
+  {n:7,c:'#27AE60',t:'Cảm ơn + Hỗ trợ sau',d:'Tạo khách hàng trung thành, không chỉ một lần. Nói cách phù hợp với từng nhóm'}
+];
+document.getElementById('steps7').innerHTML=steps.map(s=>`<div class="road-step"><div class="road-num" style="background:${s.c}">${s.n}</div><div class="road-content"><h4>${s.t}</h4><p style="font-size:13px;margin:0">${s.d}</p></div></div>`).join('');
+
+/* ── ROAD 7 ── */
+const road7=[
+  {d:'Ngày 1–2',c:'var(--d)',t:'Nền tảng DISC + Nhóm D & I',tasks:['Đọc phần Tổng Quan + 4 Nhóm','Quan sát 4 người xung quanh (không cần phân tích)','Viết 1 câu giao tiếp theo kiểu D, 1 câu theo kiểu I']},
+  {d:'Ngày 3–4',c:'var(--s)',t:'Nhóm S & C + So sánh',tasks:['Học nhóm S và C chi tiết','Tập phân biệt nhanh S vs C','Quan sát: ai thường "sợ mua sai" và ai thường hỏi chi tiết?']},
+  {d:'Ngày 5',c:'var(--i)',t:'Giao tiếp hiệu quả',tasks:['Học 4 công thức ngôn ngữ','Viết lại 4 câu cùng nội dung cho D/I/S/C','Áp dụng với 1 người cụ thể hôm nay']},
+  {d:'Ngày 6',c:'var(--c)',t:'Đọc vị + Đàm phán',tasks:['Học 4 nhóm tín hiệu body language','Học kỹ thuật "bắt xung đột"','Chuẩn bị 1 bảng đàm phán cho sản phẩm bạn đang bán']},
+  {d:'Ngày 7',c:'var(--d)',t:'Tổng hợp + Thực chiến',tasks:['Học quy trình 7 bước bán hàng','Làm bài tự đánh giá DISC','Thực hành 1 cuộc gặp hoàn chỉnh và ghi nhận kết quả']}
+];
+document.getElementById('road7').innerHTML=road7.map(r=>`<div class="road-step" style="--c:${r.c}"><div class="road-num">${r.d.split(' ')[0]}<br><span style="font-size:9px">${r.d.includes('–')?r.d.split('–')[1]:'7'}</span></div><div class="road-content"><h4>${r.t}</h4><ul style="font-size:13px;padding-left:18px;color:var(--text2);margin:0">${r.tasks.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`).join('');
+
+/* ── QUIZ ── */
+const qs=[
+  {q:'Khi cần quyết định nhanh, bạn thường…',opts:[['Quyết ngay, không cần hỏi nhiều','D'],['Hỏi ý kiến mọi người cho vui','I'],['Cần thời gian suy nghĩ kỹ hơn','S'],['Tìm đủ dữ liệu rồi mới quyết','C']]},
+  {q:'Trong cuộc họp, bạn thường…',opts:[['Vào thẳng vấn đề, không nói dài','D'],['Tạo không khí vui, kể chuyện','I'],['Lắng nghe nhiều hơn nói','S'],['Ghi chép, hỏi chi tiết, phân tích','C']]},
+  {q:'Khi có vấn đề trong nhóm, bạn…',opts:[['Xử lý nhanh, ai chịu trách nhiệm?','D'],['Nói ra để cả nhóm biết, kêu gọi hợp tác','I'],['Âm thầm giúp mà không muốn ầm ĩ','S'],['Phân tích nguyên nhân, tìm dữ liệu','C']]},
+  {q:'Bạn được khen ngợi nhiều nhất về…',opts:[['Quyết đoán, hiệu quả, đáng tin cậy','D'],['Vui vẻ, sáng tạo, truyền cảm hứng','I'],['Kiên nhẫn, tận tâm, đáng tin','S'],['Cẩn thận, chính xác, kỹ lưỡng','C']]},
+  {q:'Khi mua hàng, điều đầu tiên bạn hỏi là…',opts:[['Giá bao nhiêu? Bao lâu giao?','D'],['Đẹp không? Nhiều người dùng không?','I'],['Có hỗ trợ sau không? Bảo hành sao?','S'],['CPU bao nhiêu? Spec chi tiết thế nào?','C']]},
+  {q:'Phong cách làm việc của bạn là…',opts:[['Tập trung vào kết quả, không thích chi tiết dư thừa','D'],['Sáng tạo, linh hoạt, nhiều ý tưởng','I'],['Ổn định, đều đặn, hoàn thành đúng hẹn','S'],['Có quy trình, kiểm tra kỹ, chính xác','C']]},
+  {q:'Khi bị góp ý, bạn thường phản ứng…',opts:[['Nghe nhanh rồi xử lý, không cần giải thích dài','D'],['Cảm thấy hơi buồn nếu cách nói không khéo','I'],['Co lại một chút nhưng ghi nhận','S'],['Hỏi lại: "Sai ở đâu? Có bằng chứng không?"','C']]},
+  {q:'Bạn thích làm việc trong môi trường…',opts:[['Cạnh tranh, thử thách, tự chủ cao','D'],['Sôi động, đội nhóm vui vẻ, giao lưu nhiều','I'],['Ổn định, hòa hợp, ít xáo trộn','S'],['Chuyên nghiệp, rõ tiêu chuẩn, có hệ thống','C']]},
+  {q:'Nỗi lo lớn nhất của bạn là…',opts:[['Mất quyền kiểm soát, bị phụ thuộc','D'],['Bị bỏ rơi, không được chú ý','I'],['Xung đột, mâu thuẫn, mất quan hệ','S'],['Sai lầm, thiếu thông tin, bị lừa dối','C']]},
+  {q:'Khi thuyết phục ai đó, bạn thường…',opts:[['Đưa kết quả cụ thể, con số, lợi ích','D'],['Kể chuyện, tạo cảm hứng, khen ngợi','I'],['Từ từ xây dựng lòng tin, cho thời gian','S'],['Chuẩn bị dữ liệu, logic chặt chẽ','C']]},
+  {q:'Khi bắt đầu dự án mới, bạn…',opts:[['Muốn chốt mục tiêu và bắt đầu ngay','D'],['Hào hứng chia sẻ ý tưởng với mọi người','I'],['Hỏi rõ kỳ vọng trước khi bắt đầu','S'],['Lập kế hoạch chi tiết, timeline đầy đủ','C']]},
+  {q:'Điều bạn ghét nhất trong giao tiếp là…',opts:[['Nói lòng vòng, mất thời gian','D'],['Quá khô khan, lạnh lùng','I'],['Áp lực, vội vàng, ép quyết định','S'],['Mơ hồ, thổi phồng, không có căn cứ','C']]},
+  {q:'Khi bị stress, bạn có xu hướng…',opts:[['Kiểm soát chặt hơn, đẩy tiến độ','D'],['Nói nhiều hơn, tìm người tâm sự','I'],['Im lặng, rút lui, chịu đựng','S'],['Phân tích kỹ hơn, tìm lỗi sai','C']]},
+  {q:'Trong nhóm bạn bè, bạn thường là…',opts:[['Người quyết định khi mọi người lưỡng lự','D'],['Người tạo không khí, kể chuyện vui','I'],['Người lắng nghe, ở bên khi ai đó buồn','S'],['Người tìm thông tin kỹ trước khi quyết','C']]},
+  {q:'Email bạn viết thường…',opts:[['Ngắn gọn 1–3 dòng, đi thẳng vào yêu cầu','D'],['Dài, thân thiện, có emoji','I'],['Lịch sự, đủ ý, tránh gây hiểu nhầm','S'],['Chi tiết, có số liệu, đính kèm tài liệu','C']]},
+  {q:'Khi nhóm đi ăn tối, bạn…',opts:[['Chọn nhanh, không cần bàn lâu','D'],['Đề xuất nhiều chỗ, thích chỗ vui','I'],['Để người khác chọn, miễn mọi người vui','S'],['Xem review, so sánh menu, chọn kỹ','C']]},
+  {q:'Cách bạn xử lý deadline gấp là…',opts:[['Tập trung cao, gác mọi thứ lại, xong ngay','D'],['Kêu gọi team phối hợp, cùng nhau làm','I'],['Làm từ từ, chắc chắn, không để sót','S'],['Lập list ưu tiên, check từng bước','C']]},
+  {q:'Người bạn khó làm việc nhất là…',opts:[['Người chậm chạp, không quyết đoán','D'],['Người quá lạnh lùng, không tương tác','I'],['Người tạo xung đột, hay gây căng thẳng','S'],['Người làm ẩu, không có quy trình','C']]},
+  {q:'Khi học kỹ năng mới, bạn muốn…',opts:[['Học nhanh, thực hành ngay, không lý thuyết nhiều','D'],['Học qua trải nghiệm, ví dụ thực tế hấp dẫn','I'],['Học từ từ, có người hướng dẫn cẩn thận','S'],['Học đầy đủ lý thuyết trước, hiểu sâu rồi làm','C']]},
+  {q:'Điều bạn tự hào nhất về mình là…',opts:[['Dám quyết định và chịu trách nhiệm','D'],['Kết nối được nhiều người, tạo nguồn cảm hứng','I'],['Đáng tin cậy, luôn ở bên khi cần','S'],['Làm việc chính xác, hiếm khi sai','C']]}
+];
+let qAnswers={};
+function renderQuiz(){
+  let html=qs.map((q,i)=>`<div class="q-item" id="qi-${i}"><div class="q-text">${i+1}. ${q.q}</div><div class="q-options">${q.opts.map((o,j)=>`<div class="q-opt" onclick="selectOpt(${i},${j},'${o[1]}')" id="qo-${i}-${j}" style="--c:${{D:'var(--d)',I:'var(--i)',S:'var(--s)',C:'var(--c)'}[o[1]]}">${o[0]}</div>`).join('')}</div></div>`).join('');
+  html+=`<button onclick="showResult()" style="width:100%;padding:14px;background:#1E1B18;color:#fff;border:none;border-radius:var(--r);font-size:15px;font-weight:700;cursor:pointer;margin-top:8px">📊 Xem kết quả (${Object.keys(qAnswers).length}/${qs.length} câu đã trả lời)</button>`;
+  document.getElementById('quiz-wrap').innerHTML=html;
+  document.getElementById('quiz-result').style.display='none';
+}
+function selectOpt(qi,oi,disc){
+  const prev=qAnswers[qi];
+  if(prev!==undefined){const prevOpt=qs[qi].opts.findIndex(o=>o[1]===prev);const el=document.getElementById(`qo-${qi}-${prevOpt}`);if(el)el.classList.remove('selected');}
+  qAnswers[qi]=disc;
+  document.getElementById(`qo-${qi}-${oi}`).classList.add('selected');
+  const btn=document.querySelector('#quiz-wrap button');
+  if(btn)btn.textContent=`📊 Xem kết quả (${Object.keys(qAnswers).length}/${qs.length} câu đã trả lời)`;
+}
+function showResult(){
+  if(Object.keys(qAnswers).length<10){alert('Vui lòng trả lời ít nhất 10 câu để có kết quả chính xác hơn.');return;}
+  const cnt={D:0,I:0,S:0,C:0};Object.values(qAnswers).forEach(d=>cnt[d]++);
+  const total=Object.values(qAnswers).length,sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),top=sorted[0][0];
+  const desc={D:{color:'var(--d)',emoji:'⚡',name:'Người Tướng — Thống Trị',text:'Bạn có xu hướng quyết đoán, hướng tới kết quả và thích kiểm soát tình thế. Điểm mạnh: Dám chịu trách nhiệm, đẩy việc tiến lên, chịu áp lực tốt. Cần lưu ý: Hãy lắng nghe cảm xúc người khác và cho người chậm hơn thời gian.'},I:{color:'var(--i)',emoji:'✨',name:'Người Ngoại Giao — Ảnh Hưởng',text:'Bạn thích kết nối, truyền cảm hứng và được công nhận. Điểm mạnh: Tạo không khí tích cực, giỏi networking, thuyết phục tốt. Cần lưu ý: Hứa phải giữ lời — hãy ghi ra giấy những cam kết quan trọng.'},S:{color:'var(--s)',emoji:'🛡️',name:'Người Đồng Hành — Kiên Định',text:'Bạn ổn định, trung thành và tạo cảm giác an toàn cho người xung quanh. Điểm mạnh: Kiên nhẫn, bền bỉ, đáng tin cậy. Cần lưu ý: Im lặng không giải quyết vấn đề — hãy tập nói ra khi thấy điều không ổn.'},C:{color:'var(--c)',emoji:'📊',name:'Người Chi Tiết — Tận Tâm',text:'Bạn chính xác, có hệ thống và giữ tiêu chuẩn cao. Điểm mạnh: Phát hiện lỗi sớm, làm việc chuẩn, phân tích sâu. Cần lưu ý: Đặt deadline cho chính mình và nhớ khen người khác khi họ làm tốt.'}};
+  const d=desc[top];
+  document.getElementById('quiz-result').innerHTML=`<div class="card" style="border-top:4px solid ${d.color}"><div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div style="width:60px;height:60px;border-radius:50%;background:${d.color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px">${d.emoji}</div><div><h3 style="margin:0;color:${d.color}">Xu hướng chính: ${top}</h3><p style="margin:0;font-size:14px;color:var(--text2)">${d.name}</p></div></div><p style="font-size:14px">${d.text}</p><h4 style="margin-top:20px">Phân bố điểm số:</h4>${sorted.map(([k,v])=>`<div class="result-row"><div class="result-label"><span style="color:${{D:'var(--d)',I:'var(--i)',S:'var(--s)',C:'var(--c)'}[k]};font-weight:700">${{D:'⚡ D — Thống Trị',I:'✨ I — Ảnh Hưởng',S:'🛡️ S — Kiên Định',C:'📊 C — Tận Tâm'}[k]}</span><span>${Math.round(v/total*100)}%</span></div><div class="prog-wrap"><div class="result-bar prog-fill" style="width:${Math.round(v/total*100)}%;background:${{D:'var(--d)',I:'var(--i)',S:'var(--s)',C:'var(--c)'}[k]}"></div></div></div>`).join('')}<div class="alert alert-warn" style="margin-top:16px">⚠️ Đây là kết quả <strong>tham khảo</strong>, không phải chẩn đoán tâm lý. Kết quả phản ánh xu hướng hành vi hiện tại của bạn và có thể thay đổi theo bối cảnh.</div><button onclick="resetQuiz()" style="padding:10px 20px;background:var(--border);border:none;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text2);margin-top:8px">🔄 Làm lại</button></div>`;
+  document.getElementById('quiz-result').style.display='block';
+  document.getElementById('quiz-result').scrollIntoView({behavior:'smooth'});
+}
+function resetQuiz(){qAnswers={};renderQuiz();}
+
+/* ── FLASHCARD GAME ── */
+const FC_CARDS=[
+  {s:'Khách vào hỏi: "Cái nào tốt nhất? Bao nhiêu tiền? Nhanh lên!"',a:'D',t:'Nói nhanh + ngắn + đưa kết quả ngay. Đừng kể chuyện — D không có thời gian.'},
+  {s:'Nhân viên mới nghe kế hoạch và hứa "2 ngày xong" với khách rồi... quên mất.',a:'I',t:'Hứng nhanh, cần follow-up tiến độ thường xuyên. Nhắc với khen, không với chỉ trích.'},
+  {s:'Người mới nghe thay đổi quy trình và nói nhỏ: "Em sợ không làm được trong phòng mới..."',a:'S',t:'Cần giải thích lý do thay đổi trước và có thời gian thích nghi. Đừng ép ngay.'},
+  {s:'Sếp nhận báo cáo và hỏi ngay: "Con số này lấy từ đâu? Cross-check chưa?"',a:'C',t:'Không chấp nhận ước chừng — luôn cần bằng chứng. Chuẩn bị dữ liệu nguồn sẵn.'},
+  {s:'Trong họp, người này ngắt lời: "Tóm lại là gì? Ai làm? Khi nào xong?"',a:'D',t:'Không kiên nhẫn với thông tin không liên quan đến kết quả. Báo cáo ngắn gọn, có kết luận ngay đầu.'},
+  {s:'Vừa gặp đã kể ngay: "Bạn biết không, hôm qua tôi gặp anh X, chúng tôi nói chuyện rất vui..."',a:'I',t:'Thích chia sẻ câu chuyện và kết nối ngay từ đầu. Để họ kể rồi mới vào việc.'},
+  {s:'Khách hỏi: "Có vấn đề thì liên lạc ai? Có bảo hành không? Hỗ trợ sau như thế nào?"',a:'S',t:'Quan tâm đến hỗ trợ lâu dài, không chỉ giao dịch một lần. Cam kết rõ ràng sau-bán-hàng.'},
+  {s:'Trước khi ký hợp đồng, đọc từng điều khoản và hỏi: "Điều này nghĩa là gì chính xác?"',a:'C',t:'Cần hiểu rõ từng chi tiết trước khi cam kết. Trả lời đầy đủ, không được né hay rút gọn.'},
+  {s:'Người này luôn làm trước deadline nhưng không bao giờ hỏi kỹ yêu cầu ban đầu.',a:'D',t:'Ưu tiên tốc độ hơn chi tiết — cần brief rõ ràng, đầy đủ ngay từ đầu để tránh làm lại.'},
+  {s:'Đề xuất ý tưởng xong và nhìn quanh, chờ mọi người phản hồi và gật đầu đồng ý.',a:'I',t:'Cần được phản hồi và công nhận để tiếp tục đà hứng thú. Khen trước khi góp ý.'},
+  {s:'Biết có vấn đề 2 tuần rồi nhưng không nói, chờ đến khi được hỏi mới chia sẻ.',a:'S',t:'Ngại va chạm — cần tạo không gian an toàn để họ nói ra. Hỏi thẳng: "Có gì em thấy chưa ổn không?"'},
+  {s:'Team đề xuất giải pháp mới, người này im lặng rồi hỏi: "Chúng ta có data nào hỗ trợ chưa?"',a:'C',t:'Không phản đối — chỉ cần bằng chứng trước khi đồng ý. Chuẩn bị dữ liệu, số liệu sẵn sàng.'}
+];
+const DISC_COLORS={D:'#B85450',I:'#D6A84F',S:'#6BA368',C:'#5B8DB8'};
+const DISC_NAMES={D:'Dominance — Người Tướng',I:'Influence — Người Ngoại Giao',S:'Steadiness — Người Đồng Hành',C:'Conscientiousness — Người Chi Tiết'};
+let fcIdx=0,fcFlipped=false,fcScore=0,fcAttempted=0,fcGuessed=false;
+
+function initFC(){
+  fcIdx=0;fcFlipped=false;fcScore=0;fcAttempted=0;fcGuessed=false;
+  renderFC();
+}
+function renderFC(){
+  const card=FC_CARDS[fcIdx];
+  document.getElementById('fc-front-text').textContent=card.s;
+  document.getElementById('fc-back').style.background=DISC_COLORS[card.a];
+  document.getElementById('fc-disc-badge').textContent=card.a;
+  document.getElementById('fc-disc-name').textContent=DISC_NAMES[card.a];
+  document.getElementById('fc-tip-text').textContent=card.t;
+  document.getElementById('fc-counter').textContent=fcIdx+1;
+  document.getElementById('fc-total').textContent=FC_CARDS.length;
+  document.getElementById('fc-score').textContent=fcScore;
+  document.getElementById('fc-attempted').textContent=fcAttempted;
+  document.getElementById('fc-feedback').textContent='';
+  document.getElementById('fc-feedback').style.color='';
+  document.getElementById('fc-prev').disabled=fcIdx===0;
+  document.getElementById('fc-next').textContent=fcIdx===FC_CARDS.length-1?'🏁 Kết thúc':'Tiếp theo →';
+  document.getElementById('fc-card').classList.remove('flipped');
+  document.getElementById('fc-finish').style.display='none';
+  fcFlipped=false;fcGuessed=false;
+  document.getElementById('fc-progress-bar').style.width=((fcIdx+1)/FC_CARDS.length*100)+'%';
+  document.querySelectorAll('.fc-guess').forEach(b=>b.disabled=false);
+}
+function flipCard(){
+  const card=document.getElementById('fc-card');
+  fcFlipped=!fcFlipped;card.classList.toggle('flipped',fcFlipped);
+}
+function guessDisc(disc){
+  if(fcGuessed)return;
+  fcGuessed=true;fcAttempted++;
+  const correct=disc===FC_CARDS[fcIdx].a;
+  if(correct)fcScore++;
+  document.getElementById('fc-score').textContent=fcScore;
+  document.getElementById('fc-attempted').textContent=fcAttempted;
+  const fb=document.getElementById('fc-feedback');
+  if(correct){fb.textContent='✅ Chính xác! +1 điểm';fb.style.color='#22C55E';}
+  else{fb.textContent=`❌ Chưa đúng. Đáp án là nhóm ${FC_CARDS[fcIdx].a}`;fb.style.color='#EF4444';}
+  if(!fcFlipped)flipCard();
+  document.querySelectorAll('.fc-guess').forEach(b=>b.disabled=true);
+}
+function nextCard(){
+  if(fcIdx<FC_CARDS.length-1){fcIdx++;renderFC();}
+  else{showFCResult();}
+}
+function prevCard(){if(fcIdx>0){fcIdx--;renderFC();}}
+function showFCResult(){
+  const pct=Math.round(fcScore/FC_CARDS.length*100);
+  const msg=pct>=80?'🏆 Xuất sắc! Bạn có khả năng đọc vị rất tốt.':pct>=60?'👍 Tốt! Còn vài điểm cần luyện thêm.':'💪 Hãy ôn lại phần 4 Nhóm DISC và thử lại nhé.';
+  document.getElementById('fc-finish').innerHTML=`<div class="card" style="text-align:center;border-top:4px solid var(--i)"><h3 style="margin-top:0">🎯 Kết quả</h3><div style="font-size:40px;font-weight:900;color:var(--i);margin:10px 0">${fcScore}/${FC_CARDS.length}</div><p style="font-size:14px">${pct}% chính xác</p><p style="font-size:14px">${msg}</p><button onclick="initFC()" style="padding:10px 24px;background:#1E1B18;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700;margin-top:4px">🔄 Chơi lại</button></div>`;
+  document.getElementById('fc-finish').style.display='block';
+  document.getElementById('fc-finish').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── TEAM MAP ── */
+const tmData={D:[],I:[],S:[],C:[]};
+let currentTmGroup='D';
+function addMember(group){
+  const input=document.getElementById('tm-name-input');
+  const name=input.value.trim();
+  if(!name){input.focus();return;}
+  if(tmData[group].includes(name)){alert(`"${name}" đã có trong nhóm ${group} rồi.`);return;}
+  tmData[group].push(name);
+  input.value='';
+  renderTeamZone(group);
+  renderTMAnalysis();
+  input.focus();
+}
+function removeMember(group,name){
+  tmData[group]=tmData[group].filter(n=>n!==name);
+  renderTeamZone(group);
+  renderTMAnalysis();
+}
+function renderTeamZone(group){
+  const zone=document.getElementById('tm-zone-'+group);
+  const col=DISC_COLORS[group];
+  if(tmData[group].length===0){zone.innerHTML='<span class="tm-empty">Chưa có thành viên</span>';return;}
+  zone.innerHTML=tmData[group].map(n=>`<span class="tm-member" style="background:${col}" onclick="removeMember('${group}','${n}')" title="Nhấn để xóa">${n}</span>`).join('');
+}
+function renderTMAnalysis(){
+  const total=Object.values(tmData).reduce((s,a)=>s+a.length,0);
+  const cnt=document.getElementById('tm-analysis-content');
+  if(total===0){cnt.innerHTML='<p style="font-size:13px;color:var(--text2)">Chưa có thành viên. Thêm thành viên vào các nhóm để xem phân tích.</p>';return;}
+  const missing=Object.entries(tmData).filter(([k,v])=>v.length===0).map(([k])=>k);
+  const roleDesc={D:'kéo tiến độ & quyết định',I:'tạo năng lượng & kết nối',S:'giữ ổn định & hỗ trợ',C:'đảm bảo chất lượng & kiểm soát lỗi'};
+  let html=Object.entries(tmData).map(([k,v])=>{
+    const pct=total?Math.round(v.length/total*100):0;
+    return `<div class="tm-bar-row"><div class="tm-bar-label"><span style="color:${DISC_COLORS[k]};font-weight:700">${{D:'⚡',I:'✨',S:'🛡️',C:'📊'}[k]} ${k} — ${v.length} người</span><span style="color:var(--text2);font-size:12px">${pct}%</span></div><div class="tm-bar-track"><div class="tm-bar-fill" style="width:${pct}%;background:${DISC_COLORS[k]}"></div></div>${v.length>0?`<div style="margin-top:4px;font-size:11px;color:var(--text2)">${v.join(', ')}</div>`:''}</div>`;
+  }).join('');
+  if(missing.length>0){html+=`<div class="tm-alert tm-alert-miss">⚠️ Team đang <strong>thiếu nhóm ${missing.join(', ')}</strong>. Cân nhắc bổ sung người có phong cách ${missing.map(k=>roleDesc[k]).join(' và ')}.</div>`;}
+  else{html+=`<div class="tm-alert tm-alert-ok">✅ Team đã có đủ 4 nhóm DISC. Đây là nền tảng tốt để làm việc hiệu quả!</div>`;}
+  cnt.innerHTML=html;
+}
+
+/* ── CHECKLIST ── */
+const cls={
+  morning:[{t:'Xác định nhóm DISC của người quan trọng nhất tôi sẽ gặp hôm nay',k:'m1'},{t:'Chuẩn bị cách nói phù hợp với nhóm của họ (D/I/S/C)',k:'m2'},{t:'Chuẩn bị 1 câu hỏi để hiểu nhu cầu thật của họ',k:'m3'}],
+  noon:[{t:'Lắng nghe câu hỏi đầu tiên của khách/đối tác',k:'n1'},{t:'Quan sát 4 tín hiệu: mắt, giọng, cơ thể, hành động',k:'n2'},{t:'Dùng đúng "ngôn ngữ" của từng nhóm khi giao tiếp',k:'n3'},{t:'Trao quyền lựa chọn (≥3 lựa chọn khi đàm phán)',k:'n4'}],
+  evening:[{t:'Ghi lại 1 cuộc gặp: người đó thuộc nhóm nào?',k:'e1'},{t:'Tôi đã nói đúng "ngôn ngữ" của họ chưa?',k:'e2'},{t:'Điều gì tôi sẽ làm khác nếu được làm lại?',k:'e3'},{t:'1 điểm mạnh của DISC tôi đã dùng hiệu quả hôm nay',k:'e4'}]
+};
+let clState={};
+function renderChecklist(){
+  function rg(items,cid){document.getElementById(cid).innerHTML=items.map(it=>`<div class="cl-item" id="clitem-${it.k}"><div class="cl-cb ${clState[it.k]?'done':''}" onclick="toggleCl('${it.k}')" id="clcb-${it.k}">${clState[it.k]?'✓':''}</div><div class="cl-text ${clState[it.k]?'done':''}" id="cltext-${it.k}">${it.t}</div></div>`).join('');}
+  rg(cls.morning,'cl-morning');rg(cls.noon,'cl-noon');rg(cls.evening,'cl-evening');
+  updateProgress();
+}
+function toggleCl(k){
+  clState[k]=!clState[k];
+  const cb=document.getElementById('clcb-'+k),tx=document.getElementById('cltext-'+k);
+  cb.classList.toggle('done',clState[k]);cb.innerHTML=clState[k]?'✓':'';
+  tx.classList.toggle('done',clState[k]);updateProgress();
+}
+function updateProgress(){
+  const all=[...cls.morning,...cls.noon,...cls.evening];
+  const done=all.filter(i=>clState[i.k]).length,pct=Math.round(done/all.length*100);
+  document.getElementById('cl-progress').textContent=`${done}/${all.length}`;
+  document.getElementById('prog-fill').style.width=pct+'%';
+}
+function resetChecklist(){clState={};renderChecklist();}
+
+/* ── INIT ── */
+renderQuiz();
+renderChecklist();
+initFC();
+</script>
+</div><!-- /app-content -->
+
+<script>
+// ============================================================
+// LICENSE GATE — Hệ thống bảo vệ bản quyền
+// ============================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycby8T_WTkT-tyPbvdA_9dDqgVV8pjY2MBZhR6dne1jiSbdqL4k6w9xwFn-Vuqs4QVXnM/exec';
+const ADMIN_CONTACT = 'Ngô Cương 0909877386';
+
+// ===== LẤY FINGERPRINT =====
+async function getFingerprint() {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.textBaseline = 'top';
+  ctx.font = "14px 'Arial'";
+  ctx.fillText('fingerprint', 2, 2);
+  const raw = canvas.toDataURL()
+    + navigator.language
+    + screen.width + screen.height
+    + navigator.hardwareConcurrency
+    + new Date().getTimezoneOffset();
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+    hash |= 0;
+  }
+  return 'fp_' + Math.abs(hash).toString(36);
+}
+
+// ===== LẤY IP =====
+async function getIP() {
+  try {
+    const res = await fetch('https://api.ipify.org?format=json');
+    const data = await res.json();
+    return data.ip;
+  } catch {
+    return 'unknown';
+  }
+}
+
+// ===== KIỂM TRA LICENSE =====
+async function checkLicense() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+
+  if (!token) {
+    showBlockScreen(
+      'Không có quyền truy cập',
+      'Bạn cần link có token hợp lệ để sử dụng ứng dụng này.'
+    );
+    return;
+  }
+
+  showLoading();
+
+  const fingerprint = await getFingerprint();
+  const ip = await getIP();
+
+  try {
+    const url = `${API_URL}?action=verify&token=${encodeURIComponent(token)}&fingerprint=${encodeURIComponent(fingerprint)}&ip=${encodeURIComponent(ip)}`;
+    const res = await fetch(url);
+    const result = await res.json();
+
+    if (result.success) {
+      hideLoading();
+      if (result.status === 'trial') {
+        showTrialBanner(result.days_left, token);
+      }
+      const appContent = document.getElementById('app-content');
+      if (appContent) appContent.style.display = 'block';
+    } else {
+      hideLoading();
+      if (result.reason === 'expired') {
+        showActivationModal(token);
+      } else {
+        showBlockScreen(
+          'Truy cập bị từ chối',
+          result.message || 'Token không hợp lệ hoặc đã bị khóa.'
+        );
+      }
+    }
+  } catch (err) {
+    hideLoading();
+    showBlockScreen('Lỗi kết nối', 'Không thể xác thực. Vui lòng thử lại sau.');
+  }
+}
+
+// ===== BANNER TRIAL =====
+function showTrialBanner(daysLeft, token) {
+  const banner = document.createElement('div');
+  banner.id = 'trial-banner';
+  banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#ff6b6b,#ffd93d);color:#000;text-align:center;padding:10px 16px;font-weight:600;z-index:99999;font-size:14px;font-family:sans-serif;';
+  banner.innerHTML = '\u23F1\uFE0F B\u1EA3n d\u00F9ng th\u1EED: c\u00F2n <strong>' + daysLeft + '</strong> ng\u00E0y | <a href="#" id="open-activate-link" style="color:#000;text-decoration:underline;font-weight:700;">Nh\u1EADp m\u00E3 k\u00EDch ho\u1EA1t</a>';
+  document.body.prepend(banner);
+  document.body.style.paddingTop = '44px';
+
+  document.getElementById('open-activate-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    showActivationModal(token);
+  });
+}
+
+// ===== MODAL KÍCH HOẠT =====
+function showActivationModal(token) {
+  const old = document.getElementById('activate-modal');
+  if (old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'activate-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;';
+  modal.innerHTML = ''
+    + '<div style="background:#12121a;border:1px solid #2a2a3a;border-radius:16px;padding:40px;max-width:420px;width:90%;text-align:center;">'
+    +   '<div style="font-size:3rem;">\uD83D\uDD12</div>'
+    +   '<h2 style="color:#e8e8f0;margin:16px 0 8px;font-size:1.4rem;">H\u1EBFt h\u1EA1n d\u00F9ng th\u1EED</h2>'
+    +   '<p style="color:#8888a0;font-size:14px;margin-bottom:24px;">Nh\u1EADp m\u00E3 k\u00EDch ho\u1EA1t \u0111\u1EC3 ti\u1EBFp t\u1EE5c s\u1EED d\u1EE5ng</p>'
+    +   '<input id="license-input" type="text" placeholder="VD: LIC-ABC123" style="width:100%;padding:14px;border-radius:10px;border:1px solid #2a2a3a;background:#1a1a28;color:#e8e8f0;font-size:16px;text-align:center;outline:none;box-sizing:border-box;" />'
+    +   '<button id="activate-btn" style="width:100%;padding:14px;margin-top:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#00d4aa,#00b4d8);color:#000;font-weight:700;font-size:15px;cursor:pointer;">K\u00EDch ho\u1EA1t ngay</button>'
+    +   '<button id="close-modal-btn" style="width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #2a2a3a;background:transparent;color:#8888a0;font-size:13px;cursor:pointer;">\u0110\u00F3ng</button>'
+    +   '<p style="color:#8888a0;font-size:12px;margin-top:16px;">Li\u00EAn h\u1EC7: ' + ADMIN_CONTACT + ' \u0111\u1EC3 mua m\u00E3</p>'
+    + '</div>';
+  document.body.appendChild(modal);
+
+  document.getElementById('activate-btn').addEventListener('click', function() {
+    submitLicense(token);
+  });
+  document.getElementById('close-modal-btn').addEventListener('click', function() {
+    modal.remove();
+  });
+  document.getElementById('license-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitLicense(token);
+  });
+}
+
+// ===== GỬI MÃ KÍCH HOẠT =====
+async function submitLicense(token) {
+  const input = document.getElementById('license-input');
+  const key = input ? input.value.trim() : '';
+  if (!key) {
+    alert('Vui l\u00F2ng nh\u1EADp m\u00E3 k\u00EDch ho\u1EA1t.');
+    return;
+  }
+
+  const btn = document.getElementById('activate-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '\u0110ang x\u00E1c th\u1EF1c...';
+  }
+
+  try {
+    const url = `${API_URL}?action=activate&token=${encodeURIComponent(token)}&license_key=${encodeURIComponent(key)}`;
+    const res = await fetch(url);
+    const result = await res.json();
+
+    if (result.success) {
+      alert('\u2705 K\u00EDch ho\u1EA1t th\u00E0nh c\u00F4ng! Trang s\u1EBD t\u1EA3i l\u1EA1i.');
+      location.reload();
+    } else {
+      alert('\u274C ' + (result.message || 'M\u00E3 k\u00EDch ho\u1EA1t kh\u00F4ng \u0111\u00FAng.'));
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'K\u00EDch ho\u1EA1t ngay';
+      }
+    }
+  } catch (err) {
+    alert('L\u1ED7i k\u1EBFt n\u1ED1i. Vui l\u00F2ng th\u1EED l\u1EA1i.');
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'K\u00EDch ho\u1EA1t ngay';
+    }
+  }
+}
+
+// ===== MÀN HÌNH CHẶN =====
+function showBlockScreen(title, msg) {
+  document.body.innerHTML = ''
+    + '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0a0f;color:#e8e8f0;font-family:sans-serif;text-align:center;padding:20px;">'
+    +   '<div>'
+    +     '<div style="font-size:4rem;">\uD83D\uDEAB</div>'
+    +     '<h1 style="margin:16px 0;font-size:1.6rem;">' + title + '</h1>'
+    +     '<p style="color:#8888a0;font-size:15px;max-width:400px;">' + msg + '</p>'
+    +     '<p style="color:#8888a0;font-size:12px;margin-top:24px;">Li\u00EAn h\u1EC7: ' + ADMIN_CONTACT + '</p>'
+    +   '</div>'
+    + '</div>';
+}
+
+// ===== LOADING =====
+function showLoading() {
+  const el = document.createElement('div');
+  el.id = 'license-loading';
+  el.style.cssText = 'position:fixed;inset:0;background:#0a0a0f;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:sans-serif;';
+  el.innerHTML = '<div style="text-align:center;color:#e8e8f0;"><div style="font-size:3rem;">\uD83E\uDDE0</div><p style="margin-top:16px;font-size:15px;">\u0110ang x\u00E1c th\u1EF1c quy\u1EC1n truy c\u1EADp...</p></div>';
+  document.body.prepend(el);
+}
+
+function hideLoading() {
+  const el = document.getElementById('license-loading');
+  if (el) el.remove();
+}
+
+// ===== KHỞI CHẠY =====
+window.addEventListener('DOMContentLoaded', checkLicense);
+</script>
+</body>
+</html>
